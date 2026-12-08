@@ -135,6 +135,38 @@ nav.main button.active{background:var(--teal);color:#fff}
 .choices button.wrong{background:#c04545;color:#fff}
 .demo-bar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-top:16px}
 .demo-bar .score{font-weight:800}
+/* SparkFinance playable game */
+.finance-panel{background:linear-gradient(160deg,#16283f,#2c4f7c);color:#fff;border-radius:24px;padding:28px;overflow:hidden;margin-bottom:28px}
+@media(prefers-color-scheme:dark){.finance-panel{background:#101d30;border:1px solid var(--border)}}
+.finance-panel h3{color:#fff;font-size:1.7rem}
+.sf-top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
+.sf-cash{text-align:right}
+.sf-cash b{font-family:"Bricolage Grotesque",sans-serif;font-size:1.8rem;display:block;line-height:1;color:#ecd9a8}
+.sf-cash span{font-size:.85rem;color:#ccd8e6;font-weight:700}
+.sf-rules{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}
+.sf-rules span{font-size:.82rem;font-weight:700;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);padding:5px 11px;border-radius:999px}
+.sf-pitch-card{background:#fff;color:#16283f;border-radius:18px;padding:22px}
+.sf-pitch-head{display:flex;gap:14px;align-items:flex-start}
+.sf-pitch-emoji{font-size:2.6rem;line-height:1}
+.sf-pitch-card h4{font-size:1.35rem}
+.sf-founder{color:#46536b;font-weight:700;font-size:.92rem}
+.sf-pitch-text{color:#33445c;margin-top:10px}
+.sf-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:16px}
+.sf-stats div{background:#f4ecda;border:1px solid #ddd2ba;border-radius:12px;padding:12px}
+.sf-stats b{display:block;font-family:"Bricolage Grotesque",sans-serif;font-size:1.05rem}
+.sf-stats span{font-size:.82rem;color:#46536b;font-weight:700}
+.sf-question{font-weight:800;margin:18px 0 10px}
+.sf-actions{display:flex;gap:10px;flex-wrap:wrap}
+.sf-actions button{flex:1;min-width:150px;border:none;border-radius:14px;font:inherit;font-weight:800;font-size:1rem;padding:15px;cursor:pointer;min-height:54px;background:#d9b96a;color:#16283f}
+.sf-actions button:hover{background:#ecd9a8}
+.sf-actions button.sf-pass{background:#fff;color:#16283f}
+.sf-actions button:disabled{opacity:.45;cursor:not-allowed}
+.sf-result{display:none;margin-top:16px;background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.3);border-radius:14px;padding:16px}
+.sf-result.show{display:block}
+.sf-result p{color:#e8eef6}
+.sf-result strong{color:#fff}
+.sf-bar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-top:16px;font-weight:800}
+@media(max-width:560px){.finance-panel{padding:20px}.sf-cash{text-align:left}.sf-actions button{min-width:100%}}
 /* Forms */
 form .field{margin-bottom:16px}
 label{font-weight:700;font-size:.92rem;display:block;margin-bottom:6px}
@@ -661,7 +693,7 @@ fieldset.topic-fieldset legend{font-weight:800;padding:0 8px}
   <div class="wrap page-head">
     <p class="eyebrow">Game Library</p>
     <h2>Games our mentors will teach from — in every subject</h2>
-    <p class="lede">Our planned starter library for the pilot — every game maps to a real grades 1–6 skill in math, reading, science, or social studies, is designed to run in a live session with a mentor, and earns its place by being the kind of game kids ask to play again. Student-created games will join the library through the Game Developer Program.</p>
+    <p class="lede">Our planned starter library for the pilot — every game maps to a real grades 1–6 skill in math, reading, science, social studies, or money &amp; business, is designed to run in a live session with a mentor, and earns its place by being the kind of game kids ask to play again. Student-created games will join the library through the Game Developer Program.</p>
     <div class="filter-row" id="gameFilters">
       <button class="active" data-filter="all">All games</button>
       <button data-filter="multiplication">Multiplication</button>
@@ -672,10 +704,48 @@ fieldset.topic-fieldset legend{font-weight:800;padding:0 8px}
       <button data-filter="reading">Reading &amp; ELA</button>
       <button data-filter="science">Science</button>
       <button data-filter="social">Social Studies</button>
+      <button data-filter="finance">Money &amp; Business</button>
     </div>
   </div>
   <section class="section" style="padding-top:10px">
     <div class="wrap">
+      <div class="finance-panel" id="sparkFinance">
+        <div class="sf-top">
+          <div>
+            <p style="font-weight:800;letter-spacing:.1em;font-size:.78rem;text-transform:uppercase;color:#ecd9a8">🦈 Play it now — featured game</p>
+            <h3>SparkFinance</h3>
+            <p style="color:#ccd8e6;font-size:.97rem;max-width:620px;margin-top:6px">You're the Shark! Kid founders pitch their business ideas. Check the clues — what it sells for, what it costs to make, and who wants it — then invest pretend money or pass. Grow your money, and learn how investing really works.</p>
+          </div>
+          <div class="sf-cash"><b id="sfCash">$1,000</b><span>pretend money</span></div>
+        </div>
+        <div class="sf-rules"><span>💵 Start with $1,000 pretend money</span><span>🎤 5 business pitches</span><span>🤝 Invest $100, invest $250, or pass</span><span>📈 Goal: finish with more than you started</span></div>
+        <div class="sf-pitch-card" id="sfPitchCard">
+          <div class="sf-pitch-head">
+            <span class="sf-pitch-emoji" id="sfEmoji">🍋</span>
+            <div>
+              <h4 id="sfName">Sunny Sips Lemonade</h4>
+              <p class="sf-founder" id="sfFounder">Pitched by Maya</p>
+            </div>
+          </div>
+          <p class="sf-pitch-text" id="sfPitch"></p>
+          <div class="sf-stats">
+            <div><span>Sells for</span><b id="sfPrice"></b></div>
+            <div><span>Costs to make</span><b id="sfCost"></b></div>
+            <div><span>Who wants it?</span><b id="sfDemand"></b></div>
+          </div>
+          <p class="sf-question" id="sfQuestion">Shark, what's your move?</p>
+          <div class="sf-actions" id="sfActions">
+            <button type="button" id="sfInvest100">🤝 Invest $100</button>
+            <button type="button" id="sfInvest250">🦈 Invest $250</button>
+            <button type="button" class="sf-pass" id="sfPass">Pass — keep my money</button>
+          </div>
+        </div>
+        <div class="sf-result" id="sfResult" aria-live="polite"></div>
+        <div class="sf-bar">
+          <span id="sfProgress">Pitch 1 of 5</span>
+          <button class="btn btn-white" type="button" id="sfRestart" style="min-height:44px;padding:9px 18px">↻ Start over</button>
+        </div>
+      </div>
       <div class="grid-3" id="gameGrid"></div>
       <p class="small" id="gameCount" style="margin-top:16px"></p>
     </div>
@@ -952,6 +1022,7 @@ showPath(0);
 
 // ---------- Game library ----------
 var games = [
+  {emoji:'🦈', title:'SparkFinance', cat:'finance', playable:true, desc:'A Shark Tank-style investment simulation. Kid founders pitch their business ideas, and you invest pretend money in the pitches you believe in — checking price, cost, and demand like a real investor. Play it right here in the library!', grades:'Grades 4–6', players:'1 student + mentor', time:'20 min'},
   {emoji:'🐚', title:'Counting Cove', cat:'number', desc:'Collect shells along the shore by counting, comparing, and ordering numbers to 100. Skip-count by 2s, 5s, and 10s to fill your bucket first.', grades:'Grades 1–2', players:'1 student + mentor', time:'15 min'},
   {emoji:'📚', title:'Story Voyage', cat:'reading', desc:'Sail through a story chapter by chapter — answer comprehension questions, spot the main idea, and collect new vocabulary words to unlock the next island.', grades:'Grades 2–5', players:'1 student + mentor', time:'20 min'},
   {emoji:'🍕', title:'Fraction Pizza Party', cat:'fractions', desc:'Build pizzas to order — customers want 3/8 mushroom and 1/4 pepperoni. Slice, compare, and add fractions to fill every ticket before the dinner rush ends.', grades:'Grades 4–5', players:'1 student + mentor', time:'20 min'},
@@ -981,7 +1052,7 @@ var grid = document.getElementById('gameGrid');
 function renderGames(filter){
   var shown = games.filter(function(g){ return filter==='all' || g.cat===filter; });
   grid.innerHTML = shown.map(function(g){
-    return '<article class="card game-card"><div class="game-top"><span class="game-emoji">'+g.emoji+'</span><span class="pill">'+g.grades+'</span></div><h3>'+g.title+'</h3><p>'+g.desc+'</p><div class="meta"><span>👥 '+g.players+'</span><span>⏱️ '+g.time+'</span></div></article>';
+    return '<article class="card game-card"><div class="game-top"><span class="game-emoji">'+g.emoji+'</span><span class="pill">'+g.grades+'</span></div><h3>'+g.title+'</h3><p>'+g.desc+'</p><div class="meta"><span>👥 '+g.players+'</span><span>⏱️ '+g.time+'</span>'+(g.playable?'<span>▶ Playable here</span>':'')+'</div>'+(g.playable?'<button type="button" class="btn btn-orange" data-play-finance style="margin-top:auto">▶ Play SparkFinance now</button>':'')+'</article>';
   }).join('');
   document.getElementById('gameCount').textContent = 'Showing '+shown.length+' of '+games.length+' starter games — the library grows with every student-created game published.';
 }
@@ -993,6 +1064,111 @@ document.querySelectorAll('#gameFilters button').forEach(function(b){
   });
 });
 renderGames('all');
+grid.addEventListener('click', function(e){
+  if(e.target.closest('[data-play-finance]')){
+    startSparkFinance();
+    document.getElementById('sparkFinance').scrollIntoView({behavior:'smooth', block:'start'});
+  }
+});
+
+// ---------- Playable game: SparkFinance ----------
+var sfPitchesPool = [
+  {emoji:'🍋', name:'Sunny Sips Lemonade', founder:'Maya', pitch:'"My lemonade stand gets a line down the sidewalk every sunny day. With your investment I can buy a bigger cooler and a second stand at the park!"', price:'$3 a cup', cost:'$1 a cup', demand:'A line every sunny day', mult:1.8, outcome:'Sunny Sips sold out almost every day, and the park stand was a hit.', lesson:'The price ($3) was way above the cost ($1), so every cup earned $2 — and lots of customers wanted it. Strong profit + strong demand is what investors look for.'},
+  {emoji:'🤖', name:'Homework Helper Robot', founder:'Leo', pitch:'"My robot answers homework questions out loud. It is super cool technology — I just need money to build more of them!"', price:'$50 each', cost:'$46 each', demand:'Only 2 kids signed up', mult:0.5, outcome:'The robots were expensive to build, and only a few families bought one.', lesson:'Each robot earned only $4 ($50 price − $46 cost) and hardly anyone wanted one. A cool idea still needs profit and customers.'},
+  {emoji:'🌈', name:'Rainbow Slime Kits', founder:'Ava', pitch:'"Kids make their own glitter slime with my kit. Birthday parties book me every weekend, and parents keep asking for more colors!"', price:'$10 a kit', cost:'$4 a kit', demand:'Booked every weekend', mult:1.6, outcome:'Rainbow Slime Kits sold at parties all season, and Ava added three new colors.', lesson:'A $6 profit on every kit ($10 − $4) plus repeat customers made this a smart investment.'},
+  {emoji:'🖊️', name:'Invisible Ink Pens', founder:'Sam', pitch:'"Write secret messages only your friends can read! The ink is invisible... most of the time. Sometimes it stays invisible forever."', price:'$6 each', cost:'$5 each', demand:'Lots of returns', mult:0.7, outcome:'Many pens stopped working, customers asked for refunds, and sales slowed down.', lesson:'Only $1 of profit per pen ($6 − $5) left no room for problems. When things went wrong, there was nothing to fall back on.'},
+  {emoji:'🌱', name:'Garden Grow Kits', founder:'Priya', pitch:'"My kit has seeds, soil, and a watering chart so kids can grow tomatoes. The school garden club already ordered 40 kits!"', price:'$12 a kit', cost:'$5 a kit', demand:'School club ordered 40', mult:1.7, outcome:'The garden club loved the kits and ordered more for the spring.', lesson:'A $7 profit per kit ($12 − $5) and a big order already waiting — Priya had real customers before asking for money.'},
+  {emoji:'☂️', name:'Umbrellas for Dogs', founder:'Ben', pitch:'"Dogs get wet in the rain too! My tiny umbrellas strap on and keep them dry. They look adorable in photos."', price:'$15 each', cost:'$9 each', demand:'Cute, but few buyers', mult:0.6, outcome:'People smiled at the photos, but very few dog owners actually bought one.', lesson:'The profit was fine ($15 − $9 = $6), but an idea people like is not always an idea people will pay for. Demand matters.'},
+  {emoji:'📖', name:'Storybook Surprise Box', founder:'Lily', pitch:'"Every month, families get a box with a new storybook and a craft. Most families stay subscribed month after month!"', price:'$20 a month', cost:'$11 a box', demand:'Families renew monthly', mult:1.5, outcome:'Subscribers stayed for months, so money kept coming in again and again.', lesson:'Repeat customers are powerful: a $9 profit ($20 − $11) that comes back every month adds up fast.'},
+  {emoji:'🧦', name:'Glow-in-the-Dark Socks', founder:'Max', pitch:'"Everyone at school wanted these last month! They glow, they sparkle, they are the coolest socks ever. Probably still."', price:'$9 a pair', cost:'$8 a pair', demand:'A fading fad', mult:0.8, outcome:'The sock craze faded, and Max was left with boxes of unsold socks.', lesson:'Only $1 of profit per pair ($9 − $8), and fads fade fast. Investors ask: will people still want this in a few months?'}
+];
+var sfCash=1000, sfRound=0, sfPitches=[], sfDeals=0, sfDecided=false;
+function sfMoney(n){ return '$'+n.toLocaleString('en-US'); }
+function sfShowPitch(){
+  var p = sfPitches[sfRound];
+  sfDecided = false;
+  document.getElementById('sfEmoji').textContent = p.emoji;
+  document.getElementById('sfName').textContent = p.name;
+  document.getElementById('sfFounder').textContent = 'Pitched by '+p.founder;
+  document.getElementById('sfPitch').textContent = p.pitch;
+  document.getElementById('sfPrice').textContent = p.price;
+  document.getElementById('sfCost').textContent = p.cost;
+  document.getElementById('sfDemand').textContent = p.demand;
+  document.getElementById('sfQuestion').textContent = 'Shark, what\'s your move?';
+  document.getElementById('sfActions').style.display = 'flex';
+  document.getElementById('sfInvest100').disabled = sfCash < 100;
+  document.getElementById('sfInvest250').disabled = sfCash < 250;
+  document.getElementById('sfCash').textContent = sfMoney(sfCash);
+  document.getElementById('sfProgress').textContent = 'Pitch '+(sfRound+1)+' of '+sfPitches.length+' · Deals made: '+sfDeals;
+  var r = document.getElementById('sfResult');
+  r.className = 'sf-result'; r.innerHTML = '';
+}
+function sfDecide(amount){
+  if(sfDecided) return;
+  sfDecided = true;
+  var p = sfPitches[sfRound];
+  var headline, detail;
+  if(amount === 0){
+    headline = '🚫 You passed on '+p.name+'.';
+    detail = p.outcome+' Your money stayed safe at '+sfMoney(sfCash)+'. Passing is a real investor move — you never have to invest.';
+  } else {
+    var back = Math.round(amount * p.mult);
+    var diff = back - amount;
+    sfCash = sfCash - amount + back;
+    sfDeals++;
+    headline = (diff >= 0 ? '📈 ' : '📉 ') + p.name + ': you invested '+sfMoney(amount)+' and got back '+sfMoney(back)+' — a '+(diff >= 0 ? 'profit' : 'loss')+' of '+sfMoney(Math.abs(diff))+'.';
+    detail = p.outcome;
+  }
+  document.getElementById('sfCash').textContent = sfMoney(sfCash);
+  document.getElementById('sfActions').style.display = 'none';
+  document.getElementById('sfQuestion').textContent = 'Here\'s what happened…';
+  var last = sfRound === sfPitches.length - 1;
+  var r = document.getElementById('sfResult');
+  r.innerHTML = '<p><strong>'+headline+'</strong></p><p style="margin-top:8px">'+detail+'</p><p style="margin-top:8px">💡 <strong>Investor lesson:</strong> '+p.lesson+'</p>'
+    + '<button type="button" class="btn btn-white" id="sfNext" style="margin-top:14px;min-height:44px;padding:9px 18px">'+(last ? 'See my final result 🏆' : 'Next pitch →')+'</button>';
+  r.className = 'sf-result show';
+  document.getElementById('sfProgress').textContent = 'Pitch '+(sfRound+1)+' of '+sfPitches.length+' · Deals made: '+sfDeals;
+  document.getElementById('sfNext').addEventListener('click', function(){
+    if(last){ sfFinish(); } else { sfRound++; sfShowPitch(); }
+  });
+}
+function sfFinish(){
+  var diff = sfCash - 1000;
+  var title = sfCash >= 1300 ? '🦈 Savvy Shark!' : sfCash >= 1100 ? '📈 Smart Investor!' : sfCash >= 1000 ? '💵 Careful Shark!' : '🌱 Learning Shark!';
+  var spread = sfDeals >= 3 ? 'You spread your money across '+sfDeals+' businesses — investors call that diversifying, and it protects you when one idea flops.' : sfDeals === 0 ? 'You passed on every pitch. Your money stayed safe, but it never had a chance to grow — that is the trade-off of playing it too safe.' : 'You put your money into only '+sfDeals+' business'+(sfDeals===1?'':'es')+'. Spreading investments across several businesses (diversifying) is safer than betting on just one.';
+  document.getElementById('sfEmoji').textContent = '🏆';
+  document.getElementById('sfName').textContent = title;
+  document.getElementById('sfFounder').textContent = 'Game over — final result';
+  document.getElementById('sfPitch').textContent = 'You started with $1,000 of pretend money and finished with '+sfMoney(sfCash)+' — '+(diff >= 0 ? 'a profit of '+sfMoney(diff) : 'a loss of '+sfMoney(Math.abs(diff)))+'. '+spread;
+  document.getElementById('sfPrice').textContent = sfMoney(1000);
+  document.getElementById('sfCost').textContent = sfMoney(sfCash);
+  document.getElementById('sfDemand').textContent = sfDeals+' deal'+(sfDeals===1?'':'s')+' made';
+  document.querySelectorAll('#sfPitchCard .sf-stats span')[0].textContent = 'You started with';
+  document.querySelectorAll('#sfPitchCard .sf-stats span')[1].textContent = 'You finished with';
+  document.querySelectorAll('#sfPitchCard .sf-stats span')[2].textContent = 'Your deals';
+  document.getElementById('sfQuestion').textContent = 'Remember: real investing uses real money and can lose value — that is why we practice with pretend money first.';
+  document.getElementById('sfActions').style.display = 'none';
+  var r = document.getElementById('sfResult');
+  r.innerHTML = '<p><strong>What real investors check:</strong> Is the price higher than the cost? Do lots of people want it? Will they keep buying? And never put all your money in one place.</p>'
+    + '<button type="button" class="btn btn-white" id="sfAgain" style="margin-top:14px;min-height:44px;padding:9px 18px">↻ Play again with new pitches</button>';
+  r.className = 'sf-result show';
+  document.getElementById('sfProgress').textContent = 'Finished · Final: '+sfMoney(sfCash);
+  document.getElementById('sfAgain').addEventListener('click', startSparkFinance);
+}
+function startSparkFinance(){
+  sfCash = 1000; sfRound = 0; sfDeals = 0;
+  var pool = sfPitchesPool.slice();
+  pool.sort(function(){ return Math.random() - .5; });
+  sfPitches = pool.slice(0, 5);
+  var labels = document.querySelectorAll('#sfPitchCard .sf-stats span');
+  labels[0].textContent = 'Sells for'; labels[1].textContent = 'Costs to make'; labels[2].textContent = 'Who wants it?';
+  sfShowPitch();
+}
+document.getElementById('sfInvest100').addEventListener('click', function(){ sfDecide(100); });
+document.getElementById('sfInvest250').addEventListener('click', function(){ sfDecide(250); });
+document.getElementById('sfPass').addEventListener('click', function(){ sfDecide(0); });
+document.getElementById('sfRestart').addEventListener('click', startSparkFinance);
+startSparkFinance();
 
 // ---------- Playable demo: Times Table Sprint ----------
 var dA=7, dB=8, dScore=0, dStreak=0, dAnswered=false;
