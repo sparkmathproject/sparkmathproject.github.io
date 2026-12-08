@@ -1,1 +1,2010 @@
-<!-- Naina's SparkFinance app starts here. -->
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="color-scheme" content="dark" />
+  <link rel="icon" href="data:," />
+  <title>SparkFinance</title>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0}
+    :root{
+      --bg:#070a12;--surface:#0d1120;--card:#141a2a;--card-hi:#1b2238;
+      --gold:#c8a44c;--gold-lt:#e2d08a;--gold-dm:#8e6e2e;
+      --green:#2dd4a0;--green-dk:#1a8a64;
+      --txt:#e8ebf0;--txt2:#8d93a6;--txt3:#565d73;
+      --bdr:#1c2236;--bdr-lt:#262e44;
+      --r:10px;--r-sm:7px;
+    }
+    body{
+      font-family:'Outfit',system-ui,-apple-system,sans-serif;
+      background:var(--bg);color:var(--txt);
+      min-height:100vh;min-height:100dvh;
+      overflow-x:hidden;-webkit-font-smoothing:antialiased;
+    }
+    /* ---- SCREEN SYSTEM ---- */
+    .scr{display:none;min-height:100vh;min-height:100dvh}
+    .scr.on{display:flex;flex-direction:column;animation:fadeUp .35s ease both}
+    @keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+    @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+    /* ---- TOPBAR STRIPE ---- */
+    .stripe{height:2px;background:linear-gradient(90deg,var(--gold),var(--green));flex-shrink:0}
+
+    /* ---- LOGO ---- */
+    .logo{display:flex;align-items:center;gap:10px}
+    .logo svg{flex-shrink:0}
+    .logo-txt{font-weight:700;letter-spacing:-.4px}
+    .logo-txt .s1{color:var(--gold)}.logo-txt .s2{color:var(--green)}
+
+    /* ============ AUTH SCREEN ============ */
+    .auth{align-items:center;justify-content:center;padding:24px;position:relative;overflow:hidden}
+    .auth-glow{position:absolute;inset:0;pointer-events:none;
+      background:radial-gradient(ellipse 50% 35% at 50% -5%,rgba(200,164,76,.10) 0%,transparent 70%),
+                 radial-gradient(ellipse 40% 40% at 85% 90%,rgba(45,212,160,.06) 0%,transparent 60%)}
+    .auth-box{position:relative;width:100%;max-width:390px;background:var(--surface);
+      border:1px solid var(--bdr);border-radius:14px;padding:36px 28px 28px;
+      box-shadow:0 8px 40px rgba(0,0,0,.35)}
+    .auth .logo{justify-content:center;margin-bottom:6px}
+    .auth .logo svg{width:36px;height:36px}
+    .auth .logo-txt{font-size:26px}
+    .auth-sub{text-align:center;color:var(--txt2);font-size:13px;font-weight:300;margin-bottom:28px;letter-spacing:.2px}
+
+    /* Tabs */
+    .tabs{display:flex;border-bottom:1px solid var(--bdr);margin-bottom:22px}
+    .tab{flex:1;background:none;border:none;color:var(--txt3);font-family:inherit;
+      font-size:13px;font-weight:500;padding:9px 0;cursor:pointer;
+      border-bottom:2px solid transparent;transition:color .2s,border-color .2s}
+    .tab:hover{color:var(--txt2)}
+    .tab.on{color:var(--gold);border-bottom-color:var(--gold)}
+
+    /* Fields */
+    .frm{display:none}.frm.on{display:block}
+    .fld{margin-bottom:14px}
+    .fld label{display:block;font-size:12px;font-weight:500;color:var(--txt2);margin-bottom:5px}
+    .fld input{width:100%;padding:11px 13px;background:var(--bg);border:1px solid var(--bdr);
+      border-radius:var(--r-sm);color:var(--txt);font-family:inherit;font-size:14px;outline:none;
+      transition:border-color .2s}
+    .fld input:focus{border-color:var(--gold-dm)}
+    .fld input::placeholder{color:var(--txt3)}
+    .fld .err{color:#ef5350;font-size:11px;margin-top:4px;display:none}
+
+    /* Buttons */
+    .btn-go{display:block;width:100%;padding:12px;
+      background:linear-gradient(135deg,var(--gold-dm),var(--gold));
+      color:#0a0d14;border:none;border-radius:var(--r-sm);
+      font-family:inherit;font-size:14px;font-weight:600;cursor:pointer;
+      transition:opacity .2s;margin-top:6px}
+    .btn-go:hover{opacity:.88}
+    .btn-go:disabled{opacity:.35;cursor:default}
+    .divider{display:flex;align-items:center;gap:10px;margin:18px 0;color:var(--txt3);font-size:12px}
+    .divider::before,.divider::after{content:'';flex:1;height:1px;background:var(--bdr)}
+    .btn-ghost{display:block;width:100%;padding:11px;background:transparent;color:var(--txt2);
+      border:1px solid var(--bdr);border-radius:var(--r-sm);font-family:inherit;font-size:13px;
+      font-weight:500;cursor:pointer;transition:border-color .2s,color .2s}
+    .btn-ghost:hover{border-color:var(--txt3);color:var(--txt)}
+
+    /* ============ SHARK SCREEN ============ */
+    .sharks{padding:0 0 env(safe-area-inset-bottom,0)}
+    .sh-hdr{display:flex;align-items:center;padding:16px 20px;gap:8px}
+    .sh-hdr .logo svg{width:22px;height:22px}
+    .sh-hdr .logo-txt{font-size:15px}
+    .sh-hdr .pname{margin-left:auto;font-size:12px;color:var(--txt2);
+      background:var(--card);padding:4px 10px;border-radius:20px;border:1px solid var(--bdr)}
+    .sh-title{text-align:center;padding:12px 24px 6px}
+    .sh-title h1{font-size:22px;font-weight:700;letter-spacing:-.3px}
+    .sh-title p{color:var(--txt2);font-size:14px;font-weight:300;margin-top:5px}
+
+    /* Grid */
+    .sg{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:16px 16px 0;
+      max-width:560px;margin:0 auto}
+    .sc{background:var(--card);border:1px solid var(--bdr);border-radius:var(--r);
+      overflow:hidden;cursor:pointer;transition:border-color .25s,box-shadow .3s;position:relative}
+    .sc:hover{border-color:var(--bdr-lt)}
+    .sc.sel{border-width:2px}
+    .sc.fp{grid-column:1/-1}
+
+    .sc-bar{height:3px}
+    .sc-bd{padding:14px 12px}
+    .sc-av{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;
+      justify-content:center;font-size:16px;font-weight:700;margin-bottom:10px;color:#090c14}
+    .sc-nm{font-size:14px;font-weight:600;line-height:1.2}
+    .sc-nn{font-size:11px;font-weight:500;margin:1px 0 6px}
+    .sc-qt{font-size:11px;font-style:italic;color:var(--txt3);line-height:1.35;margin-bottom:8px}
+    .sc-tags{display:flex;flex-wrap:wrap;gap:4px}
+    .sc-tag{font-size:10px;padding:3px 7px;border-radius:4px;font-weight:500}
+
+    /* Victor */
+    .sk .sc-bar{background:linear-gradient(90deg,#c8a44c,#e2d08a)}
+    .sk .sc-av{background:linear-gradient(135deg,#c8a44c,#e2d08a)}
+    .sk .sc-nn{color:#c8a44c}
+    .sk .sc-tag{background:rgba(200,164,76,.12);color:#e2d08a}
+    .sk.sel{border-color:#c8a44c;box-shadow:0 0 24px rgba(200,164,76,.14)}
+    /* Diana */
+    .sl .sc-bar{background:linear-gradient(90deg,#d95a6a,#f09090)}
+    .sl .sc-av{background:linear-gradient(135deg,#d95a6a,#f09090)}
+    .sl .sc-nn{color:#d95a6a}
+    .sl .sc-tag{background:rgba(217,90,106,.12);color:#f09090}
+    .sl.sel{border-color:#d95a6a;box-shadow:0 0 24px rgba(217,90,106,.14)}
+    /* Marcus */
+    .sm .sc-bar{background:linear-gradient(90deg,#3680f0,#64a8fa)}
+    .sm .sc-av{background:linear-gradient(135deg,#3680f0,#64a8fa)}
+    .sm .sc-nn{color:#64a8fa}
+    .sm .sc-tag{background:rgba(54,128,240,.12);color:#64a8fa}
+    .sm.sel{border-color:#3680f0;box-shadow:0 0 24px rgba(54,128,240,.14)}
+    /* Grace */
+    .sb .sc-bar{background:linear-gradient(90deg,#2dd4a0,#6ee7b7)}
+    .sb .sc-av{background:linear-gradient(135deg,#2dd4a0,#6ee7b7)}
+    .sb .sc-nn{color:#2dd4a0}
+    .sb .sc-tag{background:rgba(45,212,160,.12);color:#6ee7b7}
+    .sb.sel{border-color:#2dd4a0;box-shadow:0 0 24px rgba(45,212,160,.14)}
+    /* Free */
+    .sf .sc-bar{background:linear-gradient(90deg,var(--gold),var(--green))}
+    .sf .sc-av{background:linear-gradient(135deg,var(--gold),var(--green))}
+    .sf .sc-nn{color:var(--txt2)}
+    .sf .sc-tag{background:rgba(255,255,255,.06);color:var(--txt2)}
+    .sf.sel{border-color:var(--gold);box-shadow:0 0 24px rgba(200,164,76,.12)}
+
+    /* Free play inner layout */
+    .fp .sc-bd{display:flex;align-items:center;gap:14px}
+    .fp .sc-av{flex-shrink:0;margin-bottom:0}
+
+    /* Bottom CTA */
+    .sh-foot{padding:20px 16px 32px;max-width:560px;margin:0 auto;width:100%}
+    .btn-tank{display:block;width:100%;padding:14px;
+      background:linear-gradient(135deg,var(--gold-dm),var(--gold));
+      color:#090c14;border:none;border-radius:var(--r-sm);font-family:inherit;
+      font-size:15px;font-weight:600;cursor:pointer;
+      opacity:.3;pointer-events:none;transition:opacity .3s}
+    .btn-tank.rdy{opacity:1;pointer-events:auto}
+    .btn-tank.rdy:active{transform:scale(.98)}
+    .sh-info{text-align:center;padding-top:8px;font-size:12px;color:var(--txt3);min-height:18px}
+
+    /* Fund badge */
+    .fund{font-size:12px;font-weight:600;color:var(--green);
+      background:rgba(45,212,160,.10);border:1px solid rgba(45,212,160,.22);
+      padding:4px 10px;border-radius:20px;white-space:nowrap}
+    .fund .fund-lbl{color:var(--txt3);font-weight:500}
+    .of-fund-info{text-align:center;margin-top:8px;font-size:12px;color:var(--txt2)}
+    .of-fund-info.low{color:#ef5350}
+    .of-fair-reveal{background:var(--bg);border:1px solid var(--bdr);border-radius:var(--r-sm);
+      padding:10px 14px;margin-top:8px;font-size:12px;line-height:1.6;text-align:left}
+    .of-fair-reveal .rv-lbl{color:var(--txt3);font-weight:500}
+    .of-fair-reveal .rv-val{font-weight:700;color:var(--gold-lt)}
+
+    /* ============ CONFIRMATION OVERLAY ============ */
+    .overlay{display:none;position:fixed;inset:0;background:rgba(7,10,18,.88);z-index:50;
+      align-items:center;justify-content:center;padding:24px}
+    .overlay.on{display:flex}
+    .ov-card{background:var(--surface);border:1px solid var(--bdr);border-radius:14px;
+      padding:36px 28px;text-align:center;max-width:340px;width:100%;
+      box-shadow:0 12px 48px rgba(0,0,0,.4)}
+    .ov-card .check{width:52px;height:52px;border-radius:50%;display:inline-flex;
+      align-items:center;justify-content:center;margin-bottom:14px;font-size:24px}
+    .ov-card h2{font-size:19px;font-weight:700;margin-bottom:6px}
+    .ov-card p{color:var(--txt2);font-size:13px;line-height:1.5;margin-bottom:20px}
+    .ov-terms{font-size:12px;color:var(--txt2);margin-bottom:14px;line-height:1.6;text-align:left;
+      background:var(--bg);border:1px solid var(--bdr);border-radius:var(--r-sm);padding:10px 14px}
+    .ov-counter{display:flex;justify-content:center;gap:16px;margin-bottom:18px;font-size:13px;font-weight:600}
+    .ov-counter .w{color:var(--green)}.ov-counter .l{color:#ef5350}.ov-counter .p{color:var(--gold)}
+
+    /* Counteroffer */
+    .btn-counter{display:block;width:100%;padding:12px;margin-bottom:8px;
+      background:transparent;color:#ef5350;border:1px solid rgba(239,83,80,.35);
+      border-radius:var(--r-sm);font-family:inherit;font-size:14px;font-weight:600;
+      cursor:pointer;transition:border-color .2s,color .2s}
+    .btn-counter:hover{border-color:#ef5350;color:#ff7070}
+    .co-form{text-align:left;margin-bottom:14px}
+    .co-form .co-lbl{font-size:12px;font-weight:600;color:var(--txt2);margin-bottom:10px;text-align:center}
+    .co-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+    .co-fld label{display:block;font-size:11px;font-weight:500;color:var(--txt3);margin-bottom:4px}
+    .co-fld input,.co-fld select{width:100%;padding:9px 10px;background:var(--bg);
+      border:1px solid var(--bdr);border-radius:var(--r-sm);color:var(--txt);
+      font-family:inherit;font-size:13px;outline:none;transition:border-color .2s;
+      -moz-appearance:textfield}
+    .co-fld input::-webkit-outer-spin-button,
+    .co-fld input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+    .co-fld input:focus,.co-fld select:focus{border-color:var(--gold-dm)}
+    .co-fld select{cursor:pointer;appearance:none;-webkit-appearance:none;
+      background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238d93a6' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+      background-repeat:no-repeat;background-position:right 10px center;padding-right:28px}
+    .co-fld select option{background:var(--bg);color:var(--txt)}
+    .co-rival{font-size:12px;color:var(--txt3);text-align:center;margin-bottom:10px;line-height:1.5}
+
+    /* ============ PITCH SCREEN ============ */
+    .pitch{padding:0 0 env(safe-area-inset-bottom,0)}
+    .pi-hdr{display:flex;align-items:center;padding:16px 20px;gap:8px}
+    .pi-hdr .logo svg{width:22px;height:22px}
+    .pi-hdr .logo-txt{font-size:15px}
+    .pi-shark{margin-left:auto;font-size:12px;color:var(--txt2);
+      background:var(--card);padding:4px 10px;border-radius:20px;border:1px solid var(--bdr)}
+    .pi-body{flex:1;display:flex;flex-direction:column;align-items:center;
+      padding:12px 16px 0;max-width:560px;margin:0 auto;width:100%}
+    .pi-enter{font-size:12px;font-weight:600;color:var(--gold);letter-spacing:1px;
+      text-transform:uppercase;margin-bottom:16px}
+    .pi-card{background:var(--card);border:1px solid var(--bdr);border-radius:var(--r);
+      width:100%;overflow:hidden}
+    .pi-card-bar{height:3px}
+    .pi-card-bd{padding:24px 20px}
+    .pi-av{width:52px;height:52px;border-radius:50%;display:flex;align-items:center;
+      justify-content:center;font-size:22px;font-weight:700;color:#090c14;margin-bottom:14px}
+    .pi-name{font-size:20px;font-weight:700;letter-spacing:-.3px;margin-bottom:6px}
+    .pi-desc{font-size:14px;color:var(--txt2);line-height:1.5;margin-bottom:20px}
+    .pi-stats{display:flex;gap:12px;margin-bottom:20px}
+    .pi-stat{flex:1;background:var(--bg);border:1px solid var(--bdr);border-radius:var(--r-sm);padding:12px}
+    .pi-stat-lbl{font-size:11px;color:var(--txt3);font-weight:500;margin-bottom:4px}
+    .pi-stat-val{font-size:15px;font-weight:600}
+    .pi-quote{font-style:italic;font-size:13px;color:var(--txt2);line-height:1.45;
+      border-left:2px solid var(--bdr-lt);padding-left:14px;margin-bottom:6px}
+    .pi-founder{font-size:12px;color:var(--txt3);padding-left:14px}
+    .pi-foot{padding:20px 16px 32px;max-width:560px;margin:0 auto;width:100%}
+    .btn-offer{display:block;width:100%;padding:14px;
+      background:linear-gradient(135deg,var(--gold-dm),var(--gold));
+      color:#090c14;border:none;border-radius:var(--r-sm);font-family:inherit;
+      font-size:15px;font-weight:600;cursor:pointer;transition:opacity .2s}
+    .btn-offer:active{transform:scale(.98)}
+    .btn-offer:hover{opacity:.88}
+    .pi-back{display:block;width:100%;padding:10px;background:transparent;color:var(--txt3);
+      border:none;font-family:inherit;font-size:12px;cursor:pointer;margin-top:8px}
+    .pi-back:hover{color:var(--txt2)}
+
+    /* Inline DD on pitch screen */
+    .pi-dd{width:100%;margin-top:16px}
+    .pi-dd-title{font-size:13px;font-weight:600;color:var(--txt2);margin-bottom:10px}
+    .pi-dd-btns{display:flex;flex-direction:column;gap:8px}
+    .pi-dd-btn{display:block;width:100%;text-align:left;padding:10px 14px;
+      background:var(--card);border:1px solid var(--bdr);border-radius:var(--r-sm);
+      color:var(--txt);font-family:inherit;font-size:13px;font-weight:500;
+      cursor:pointer;transition:border-color .2s,background .2s;line-height:1.3}
+    .pi-dd-btn:hover:not(.asked){border-color:var(--bdr-lt);background:var(--card-hi)}
+    .pi-dd-btn.asked{opacity:.35;pointer-events:none;cursor:default}
+    .pi-dd-answers{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+    .pi-dd-ans{background:var(--bg);border:1px solid var(--bdr);border-radius:var(--r-sm);
+      padding:10px 14px;animation:fadeUp .25s ease both}
+    .pi-dd-ans-q{font-size:11px;font-weight:600;color:var(--txt3);margin-bottom:4px}
+    .pi-dd-ans-a{font-size:13px;line-height:1.4}
+    .pi-dd-ans-a.flag-green{color:#2dd4a0}
+    .pi-dd-ans-a.flag-yellow{color:#e8953a}
+    .pi-dd-ans-a.flag-red{color:#ef5350}
+
+    /* ============ DUE DILIGENCE SCREEN ============ */
+    .dd{padding:0 0 env(safe-area-inset-bottom,0)}
+    .dd-hdr{display:flex;align-items:center;padding:16px 20px;gap:8px}
+    .dd-hdr .logo svg{width:22px;height:22px}
+    .dd-hdr .logo-txt{font-size:15px}
+    .dd-shark{margin-left:auto;font-size:12px;color:var(--txt2);
+      background:var(--card);padding:4px 10px;border-radius:20px;border:1px solid var(--bdr)}
+    .dd-body{flex:1;display:flex;flex-direction:column;
+      padding:8px 16px 0;max-width:560px;margin:0 auto;width:100%}
+    .dd-phase{font-size:12px;font-weight:600;color:var(--gold);letter-spacing:1px;
+      text-transform:uppercase;text-align:center;margin-bottom:4px}
+    .dd-sub{text-align:center;color:var(--txt2);font-size:14px;font-weight:300;margin-bottom:16px}
+    .dd-pitch-mini{display:flex;align-items:center;gap:12px;
+      background:var(--card);border:1px solid var(--bdr);border-radius:var(--r);
+      padding:12px 14px;margin-bottom:16px}
+    .dd-mini-av{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;
+      justify-content:center;font-size:15px;font-weight:700;color:#090c14;flex-shrink:0}
+    .dd-mini-name{font-size:15px;font-weight:600}
+    .dd-mini-ask{font-size:12px;color:var(--txt2);margin-top:2px}
+    .dd-questions{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
+    .dd-q-btn{display:block;width:100%;text-align:left;padding:12px 14px;
+      background:var(--card);border:1px solid var(--bdr);border-radius:var(--r-sm);
+      color:var(--txt);font-family:inherit;font-size:13px;font-weight:500;
+      cursor:pointer;transition:border-color .2s,background .2s;line-height:1.3}
+    .dd-q-btn:hover:not(.asked){border-color:var(--bdr-lt);background:var(--card-hi)}
+    .dd-q-btn.asked{opacity:.3;pointer-events:none;cursor:default}
+    .dd-answers{display:flex;flex-direction:column;gap:10px;margin-bottom:12px}
+    .dd-ans{background:var(--bg);border:1px solid var(--bdr);border-radius:var(--r-sm);
+      padding:12px 14px;animation:fadeUp .25s ease both}
+    .dd-ans-q{font-size:12px;font-weight:600;color:var(--txt2);margin-bottom:6px}
+    .dd-ans-a{font-size:13px;line-height:1.5;color:var(--txt)}
+    .dd-flag{display:inline-block;font-size:10px;font-weight:600;
+      padding:2px 8px;border-radius:4px;margin-top:8px}
+    .dd-flag.green{background:rgba(45,212,160,.12);color:#6ee7b7}
+    .dd-flag.red{background:rgba(239,83,80,.12);color:#f09090}
+    .dd-flag.neutral{background:rgba(200,164,76,.12);color:#e2d08a}
+    .dd-count{text-align:center;font-size:12px;color:var(--txt3);margin-bottom:4px}
+    .dd-foot{padding:16px 16px 32px;max-width:560px;margin:0 auto;width:100%}
+    .dd-foot .btn-offer{margin-bottom:8px}
+
+    /* ============ OFFER SCREEN ============ */
+    .offer{padding:0 0 env(safe-area-inset-bottom,0)}
+    .of-hdr{display:flex;align-items:center;padding:16px 20px;gap:8px}
+    .of-hdr .logo svg{width:22px;height:22px}
+    .of-hdr .logo-txt{font-size:15px}
+    .of-shark{margin-left:auto;font-size:12px;color:var(--txt2);
+      background:var(--card);padding:4px 10px;border-radius:20px;border:1px solid var(--bdr)}
+    .of-body{flex:1;display:flex;flex-direction:column;gap:14px;
+      padding:8px 16px 0;max-width:560px;margin:0 auto;width:100%}
+    .of-remind{background:var(--card);border:1px solid var(--bdr);border-radius:var(--r);overflow:hidden}
+    .of-remind-bar{height:3px}
+    .of-remind-bd{padding:16px}
+    .of-remind-top{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+    .of-remind-av{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;
+      justify-content:center;font-size:15px;font-weight:700;color:#090c14;flex-shrink:0}
+    .of-remind-name{font-size:16px;font-weight:700;letter-spacing:-.2px}
+    .of-remind-ask{font-size:13px;color:var(--txt2);margin-top:2px}
+    .of-val-row{display:flex;align-items:baseline;justify-content:space-between;
+      padding-top:12px;border-top:1px solid var(--bdr)}
+    .of-val-lbl{font-size:11px;font-weight:500;color:var(--txt3);text-transform:uppercase;letter-spacing:.5px}
+    .of-val-num{font-size:22px;font-weight:700}
+    .of-form{background:var(--card);border:1px solid var(--bdr);border-radius:var(--r);padding:18px 16px}
+    .of-form-title{font-size:14px;font-weight:600;margin-bottom:14px;color:var(--txt)}
+    .of-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .of-fld{margin-bottom:12px}
+    .of-fld label{display:block;font-size:12px;font-weight:500;color:var(--txt2);margin-bottom:5px}
+    .of-fld input,.of-fld select{width:100%;padding:11px 13px;background:var(--bg);
+      border:1px solid var(--bdr);border-radius:var(--r-sm);color:var(--txt);
+      font-family:inherit;font-size:14px;outline:none;transition:border-color .2s;
+      -moz-appearance:textfield}
+    .of-fld input::-webkit-outer-spin-button,
+    .of-fld input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+    .of-fld input:focus,.of-fld select:focus{border-color:var(--gold-dm)}
+    .of-fld select{cursor:pointer;appearance:none;-webkit-appearance:none;
+      background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238d93a6' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+      background-repeat:no-repeat;background-position:right 12px center;padding-right:32px}
+    .of-fld select option{background:var(--bg);color:var(--txt)}
+    .of-your-val{background:var(--bg);border:1px solid var(--bdr);border-radius:var(--r-sm);
+      padding:14px;text-align:center;margin-top:4px}
+    .of-your-val-lbl{display:block;font-size:11px;font-weight:500;color:var(--txt3);
+      text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px}
+    .of-your-val-num{font-size:26px;font-weight:700;color:var(--gold-lt)}
+    .of-foot{padding:16px 16px 32px;max-width:560px;margin:0 auto;width:100%;
+      display:flex;flex-direction:column;gap:10px}
+    .btn-deal{display:block;width:100%;padding:14px;
+      background:linear-gradient(135deg,var(--green-dk),var(--green));
+      color:#090c14;border:none;border-radius:var(--r-sm);font-family:inherit;
+      font-size:15px;font-weight:600;cursor:pointer;transition:opacity .2s}
+    .btn-deal:hover{opacity:.88}
+    .btn-deal:active{transform:scale(.98)}
+    .btn-out{display:block;width:100%;padding:12px;background:transparent;
+      color:#ef5350;border:1px solid rgba(239,83,80,.3);border-radius:var(--r-sm);
+      font-family:inherit;font-size:14px;font-weight:500;cursor:pointer;
+      transition:border-color .2s,color .2s}
+    .btn-out:hover{border-color:#ef5350;color:#ff7070}
+    .of-back{display:block;width:100%;padding:6px;background:transparent;color:var(--txt3);
+      border:none;font-family:inherit;font-size:12px;cursor:pointer;text-align:center}
+    .of-back:hover{color:var(--txt2)}
+
+    /* ============ LEARN SCREEN ============ */
+    .learn{padding:0 0 env(safe-area-inset-bottom,0)}
+    .ln-hdr{display:flex;align-items:center;padding:16px 20px;gap:8px}
+    .ln-hdr .logo svg{width:22px;height:22px}
+    .ln-hdr .logo-txt{font-size:15px}
+    .ln-title{text-align:center;padding:12px 24px 6px}
+    .ln-title h1{font-size:22px;font-weight:700;letter-spacing:-.3px}
+    .ln-title p{color:var(--txt2);font-size:14px;font-weight:300;margin-top:5px}
+    .ln-grid{display:flex;flex-direction:column;gap:12px;padding:16px;max-width:560px;margin:0 auto}
+    .ln-card{background:var(--card);border:1px solid var(--bdr);border-radius:var(--r);
+      padding:18px 16px;cursor:pointer;transition:border-color .25s,background .2s;
+      display:flex;align-items:flex-start;gap:14px}
+    .ln-card:hover{border-color:var(--bdr-lt);background:var(--card-hi)}
+    .ln-icon{width:44px;height:44px;border-radius:var(--r-sm);display:flex;align-items:center;
+      justify-content:center;font-size:20px;flex-shrink:0}
+    .ln-card-body{min-width:0;flex:1}
+    .ln-card-title{font-size:15px;font-weight:600;margin-bottom:4px}
+    .ln-card-sub{font-size:13px;color:var(--txt2);line-height:1.4;font-weight:300}
+    .ln-card-arrow{color:var(--txt3);font-size:16px;flex-shrink:0;align-self:center;
+      transition:color .2s;font-weight:300}
+    .ln-card:hover .ln-card-arrow{color:var(--txt2)}
+    .ln-foot{padding:20px 16px 32px;max-width:560px;margin:0 auto;width:100%}
+    .btn-learn{display:block;width:100%;padding:12px;margin-top:8px;
+      background:transparent;color:var(--gold);border:1px solid rgba(200,164,76,.3);
+      border-radius:var(--r-sm);font-family:inherit;font-size:14px;font-weight:600;
+      cursor:pointer;transition:border-color .2s,color .2s}
+    .btn-learn:hover{border-color:var(--gold);color:var(--gold-lt)}
+    .ln-soon{display:none;flex-direction:column;align-items:center;padding:40px 20px;text-align:center}
+    .ln-soon.on{display:flex}
+    .ln-soon-badge{width:56px;height:56px;border-radius:50%;display:flex;align-items:center;
+      justify-content:center;font-size:24px;margin-bottom:18px;
+      background:rgba(200,164,76,.1);border:1px solid rgba(200,164,76,.2)}
+    .ln-soon-title{font-size:18px;font-weight:700;margin-bottom:6px}
+    .ln-soon-sub{font-size:14px;color:var(--txt2);line-height:1.5;max-width:300px}
+    .ln-soon-back{margin-top:24px;background:none;border:none;color:var(--txt3);
+      font-family:inherit;font-size:13px;font-weight:500;cursor:pointer;transition:color .2s}
+    .ln-soon-back:hover{color:var(--txt2)}
+
+    /* Lesson content */
+    .ln-content{display:none;flex-direction:column;padding:0 16px 32px;max-width:560px;margin:0 auto;width:100%}
+    .ln-content.on{display:flex;animation:fadeUp .35s ease both}
+    .ln-content h2{font-size:20px;font-weight:700;margin-bottom:16px;letter-spacing:-.2px}
+    .ln-section{margin-bottom:18px;font-size:14px;color:var(--txt);line-height:1.65}
+    .ln-section strong{color:var(--gold-lt);font-weight:600}
+    .ln-callout{background:var(--card);border:1px solid var(--bdr);border-radius:var(--r);
+      padding:16px;margin:14px 0;font-size:14px;line-height:1.6}
+    .ln-callout-label{font-size:11px;font-weight:600;color:var(--gold);text-transform:uppercase;
+      letter-spacing:.5px;margin-bottom:8px}
+    .ln-quiz{background:var(--card);border:1px solid var(--bdr);border-radius:var(--r);
+      padding:18px 16px;margin:16px 0}
+    .ln-quiz-prompt{font-size:14px;line-height:1.5;margin-bottom:14px}
+    .ln-quiz-row{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap}
+    .ln-quiz-fld{flex:1;min-width:140px}
+    .ln-quiz-fld label{display:block;font-size:12px;font-weight:500;color:var(--txt2);margin-bottom:5px}
+    .ln-quiz-fld input{width:100%;padding:10px 12px;background:var(--bg);border:1px solid var(--bdr);
+      border-radius:var(--r-sm);color:var(--txt);font-family:inherit;font-size:14px;outline:none;
+      transition:border-color .2s;-moz-appearance:textfield}
+    .ln-quiz-fld input::-webkit-outer-spin-button,
+    .ln-quiz-fld input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+    .ln-quiz-fld input:focus{border-color:var(--gold-dm)}
+    .ln-quiz-check{padding:10px 18px;background:linear-gradient(135deg,var(--gold-dm),var(--gold));
+      color:#090c14;border:none;border-radius:var(--r-sm);font-family:inherit;font-size:14px;
+      font-weight:600;cursor:pointer;white-space:nowrap;transition:opacity .2s}
+    .ln-quiz-check:hover{opacity:.88}
+    .ln-quiz-result{margin-top:14px;padding:12px 14px;border-radius:var(--r-sm);font-size:13px;line-height:1.5;display:none}
+    .ln-quiz-result.correct{background:rgba(45,212,160,.1);border:1px solid rgba(45,212,160,.25);color:var(--green)}
+    .ln-quiz-result.wrong{background:rgba(239,83,80,.1);border:1px solid rgba(239,83,80,.25);color:#f09090}
+    .ln-deal-cards{display:flex;flex-direction:column;gap:12px;margin:12px 0}
+    .ln-deal-card{background:var(--card);border:1px solid var(--bdr);border-radius:var(--r);
+      padding:16px;overflow:hidden}
+    .ln-deal-card h3{font-size:15px;font-weight:600;margin-bottom:6px}
+    .ln-deal-card p{font-size:13px;color:var(--txt2);line-height:1.5}
+    .ln-deal-when{margin-top:8px;font-size:12px;font-weight:500;color:var(--txt)}
+    .ln-back-btn{display:block;width:100%;padding:12px;margin-top:8px;
+      background:transparent;color:var(--txt3);border:none;font-family:inherit;font-size:13px;
+      font-weight:500;cursor:pointer;transition:color .2s;text-align:center}
+    .ln-back-btn:hover{color:var(--txt2)}
+
+    /* ============ RESPONSIVE ============ */
+    @media(max-width:380px){
+      .auth-box{padding:28px 18px 22px}
+      .sg{grid-template-columns:1fr;padding:12px 14px 0}
+      .sc.fp{grid-column:1}
+      .sh-title h1{font-size:19px}
+      .pi-card-bd{padding:20px 16px}
+      .pi-stats{flex-direction:column;gap:8px}
+      .pi-name{font-size:18px}
+      .of-row{grid-template-columns:1fr}
+      .of-val-num{font-size:18px}
+      .of-your-val-num{font-size:22px}
+      .of-body{padding:8px 14px 0}
+    }
+    @media(min-width:480px){
+      .sg{gap:14px;padding:16px 20px 0}
+      .sc-bd{padding:16px 14px}
+    }
+    @media(min-width:640px){
+      .auth-box{padding:44px 36px 36px}
+    }
+
+    /* ============ PORTFOLIO ============ */
+    .btn-port{font-size:11px;font-weight:600;color:var(--gold);
+      background:rgba(200,164,76,.08);border:1px solid rgba(200,164,76,.18);
+      padding:4px 9px;border-radius:20px;white-space:nowrap;cursor:pointer;
+      font-family:inherit;transition:border-color .2s}
+    .btn-port:hover{border-color:var(--gold)}
+    .port-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+    .port-hdr h2{font-size:18px;font-weight:700;margin:0}
+    .port-close{background:none;border:none;color:var(--txt3);font-size:22px;
+      cursor:pointer;padding:0 4px;line-height:1}
+    .port-close:hover{color:var(--txt)}
+    .port-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+    .port-stat{background:var(--bg);border:1px solid var(--bdr);border-radius:var(--r-sm);padding:10px}
+    .port-stat-lbl{font-size:10px;color:var(--txt3);font-weight:500;text-transform:uppercase;letter-spacing:.4px}
+    .port-stat-val{font-size:16px;font-weight:700;margin-top:2px}
+    .port-wlp{display:flex;gap:14px;justify-content:center;margin-bottom:14px;
+      font-size:13px;font-weight:600}
+    .port-wlp .pw{color:var(--green)}.port-wlp .pl{color:#ef5350}.port-wlp .pp{color:var(--gold)}
+    .port-list-title{font-size:12px;font-weight:600;color:var(--txt3);text-transform:uppercase;
+      letter-spacing:.4px;margin-bottom:8px}
+    .port-deals{max-height:220px;overflow-y:auto}
+    .port-deal{display:flex;align-items:center;justify-content:space-between;gap:10px;
+      padding:8px 0;border-bottom:1px solid var(--bdr)}
+    .port-deal:last-child{border-bottom:none}
+    .port-deal-name{font-size:13px;font-weight:600}
+    .port-deal-nums{font-size:11px;color:var(--txt2);margin-top:2px}
+    .port-deal-tag{font-size:10px;font-weight:600;padding:2px 8px;border-radius:4px;
+      white-space:nowrap;flex-shrink:0}
+    .port-deal-tag.good{background:rgba(45,212,160,.12);color:#6ee7b7}
+    .port-deal-tag.great{background:rgba(200,164,76,.12);color:#e2d08a}
+    .port-deal-tag.bad{background:rgba(239,83,80,.12);color:#f09090}
+    .port-deal-tag.neutral{background:rgba(255,255,255,.06);color:var(--txt2)}
+    .port-empty{text-align:center;color:var(--txt3);font-size:13px;padding:20px 0}
+  </style>
+</head>
+<body>
+
+<!-- ======== AUTH SCREEN ======== -->
+<div class="scr auth on" id="scrAuth">
+  <div class="stripe"></div>
+  <div class="auth-glow"></div>
+  <div class="auth-box">
+    <div class="logo">
+      <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="gG" x1="4" y1="4" x2="44" y2="44">
+            <stop offset="0%" stop-color="#c8a44c"/><stop offset="100%" stop-color="#e2d08a"/>
+          </linearGradient>
+        </defs>
+        <path d="M24 2l3 18.5 19-2.5-14 8 9 18-17-12-17 12 9-18L3 18l19 2.5z" fill="url(#gG)"/>
+        <path d="M24 4l2 14 14-1.8-10 6 6.5 13.2L24 26l-12.5 9.4L18 22.2 8 16.2l14 1.8z"
+              fill="url(#gG)" opacity=".55"/>
+        <circle cx="24" cy="20" r="4.5" fill="#0d1120" stroke="url(#gG)" stroke-width="1"/>
+        <text x="24" y="23" text-anchor="middle" fill="url(#gG)"
+              font-family="Outfit,system-ui" font-size="7" font-weight="700">$</text>
+      </svg>
+      <div class="logo-txt"><span class="s1">Spark</span><span class="s2">Finance</span></div>
+    </div>
+    <p class="auth-sub">An Investment Pitch Simulation</p>
+
+    <div class="tabs">
+      <button class="tab on" data-t="si" onclick="swTab(this)">Sign In</button>
+      <button class="tab" data-t="ca" onclick="swTab(this)">Create Account</button>
+    </div>
+
+    <form class="frm on" id="fSi" onsubmit="return false">
+      <div class="fld">
+        <label for="siE">Email</label>
+        <input id="siE" type="email" placeholder="you@school.edu" autocomplete="email">
+        <div class="err" id="siEerr">Enter a valid email</div>
+      </div>
+      <div class="fld">
+        <label for="siP">Password</label>
+        <input id="siP" type="password" placeholder="••••••••" autocomplete="current-password">
+        <div class="err" id="siPerr">Enter your password</div>
+      </div>
+      <button class="btn-go" type="button" onclick="doSignIn()">Sign In</button>
+    </form>
+
+    <form class="frm" id="fCa" onsubmit="return false">
+      <div class="fld">
+        <label for="caN">Display Name</label>
+        <input id="caN" type="text" placeholder="Your name" autocomplete="name">
+        <div class="err" id="caNerr">Enter your name</div>
+      </div>
+      <div class="fld">
+        <label for="caE">Email</label>
+        <input id="caE" type="email" placeholder="you@school.edu" autocomplete="email">
+        <div class="err" id="caEerr">Enter a valid email</div>
+      </div>
+      <div class="fld">
+        <label for="caP">Password</label>
+        <input id="caP" type="password" placeholder="Create a password" autocomplete="new-password">
+        <div class="err" id="caPerr">Password must be 6+ characters</div>
+      </div>
+      <button class="btn-go" type="button" onclick="doCreate()">Create Account</button>
+    </form>
+
+    <div class="divider">or</div>
+    <button class="btn-ghost" onclick="doGuest()">Continue as Guest</button>
+  </div>
+</div>
+
+<!-- ======== SHARK SELECTION SCREEN ======== -->
+<div class="scr sharks" id="scrSharks">
+  <div class="stripe"></div>
+  <div class="sh-hdr">
+    <div class="logo">
+      <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" style="width:22px;height:22px">
+        <path d="M24 2l3 18.5 19-2.5-14 8 9 18-17-12-17 12 9-18L3 18l19 2.5z" fill="url(#gG)"/>
+        <circle cx="24" cy="20" r="4.5" fill="#0d1120" stroke="url(#gG)" stroke-width="1"/>
+        <text x="24" y="23" text-anchor="middle" fill="url(#gG)"
+              font-family="Outfit,system-ui" font-size="7" font-weight="700">$</text>
+      </svg>
+      <div class="logo-txt" style="font-size:15px"><span class="s1">Spark</span><span class="s2">Finance</span></div>
+    </div>
+    <div class="pname" id="pname"></div>
+    <div class="fund" id="fundSharks"><span class="fund-lbl">Fund:</span> $500K</div>
+    <button class="btn-port" onclick="openPort()">Portfolio</button>
+  </div>
+
+  <div class="sh-title">
+    <h1>Choose Your Shark</h1>
+    <p>Each shark invests differently. Pick the one that matches your style.</p>
+  </div>
+
+  <div class="sg">
+    <!-- Victor -->
+    <div class="sc sk" data-sh="kevin" onclick="pickShark(this)" role="button" tabindex="0"
+         aria-label="Victor Sterling, The Dealmaker">
+      <div class="sc-bar"></div>
+      <div class="sc-bd">
+        <div class="sc-av">V</div>
+        <div class="sc-nm">Victor Sterling</div>
+        <div class="sc-nn">"The Dealmaker"</div>
+        <div class="sc-qt">"Let me tell you why the numbers don't lie…"</div>
+        <div class="sc-tags">
+          <span class="sc-tag">Royalties</span>
+          <span class="sc-tag">Numbers-First</span>
+          <span class="sc-tag">Licensing</span>
+        </div>
+      </div>
+    </div>
+    <!-- Diana -->
+    <div class="sc sl" data-sh="lori" onclick="pickShark(this)" role="button" tabindex="0"
+         aria-label="Diana Reeves, The Retail Queen">
+      <div class="sc-bar"></div>
+      <div class="sc-bd">
+        <div class="sc-av">D</div>
+        <div class="sc-nm">Diana Reeves</div>
+        <div class="sc-nn">"The Retail Queen"</div>
+        <div class="sc-qt">"Every product tells me a story — yours better be good."</div>
+        <div class="sc-tags">
+          <span class="sc-tag">Consumer Products</span>
+          <span class="sc-tag">Retail</span>
+          <span class="sc-tag">Mass Market</span>
+        </div>
+      </div>
+    </div>
+    <!-- Marcus -->
+    <div class="sc sm" data-sh="mark" onclick="pickShark(this)" role="button" tabindex="0"
+         aria-label="Marcus Chen, The Maverick">
+      <div class="sc-bar"></div>
+      <div class="sc-bd">
+        <div class="sc-av">M</div>
+        <div class="sc-nm">Marcus Chen</div>
+        <div class="sc-nn">"The Maverick"</div>
+        <div class="sc-qt">"Sweat equity is the most valuable equity there is."</div>
+        <div class="sc-tags">
+          <span class="sc-tag">Technology</span>
+          <span class="sc-tag">Big Equity</span>
+          <span class="sc-tag">Scale Fast</span>
+        </div>
+      </div>
+    </div>
+    <!-- Grace -->
+    <div class="sc sb" data-sh="barbara" onclick="pickShark(this)" role="button" tabindex="0"
+         aria-label="Grace Morales, The People's Investor">
+      <div class="sc-bar"></div>
+      <div class="sc-bd">
+        <div class="sc-av">G</div>
+        <div class="sc-nm">Grace Morales</div>
+        <div class="sc-nn">"The People's Investor"</div>
+        <div class="sc-qt">"I invest in people, not just the product."</div>
+        <div class="sc-tags">
+          <span class="sc-tag">People First</span>
+          <span class="sc-tag">Gut Instinct</span>
+          <span class="sc-tag">Underdogs</span>
+        </div>
+      </div>
+    </div>
+    <!-- Free Play -->
+    <div class="sc sf fp" data-sh="free" onclick="pickShark(this)" role="button" tabindex="0"
+         aria-label="Free Play, no constraints">
+      <div class="sc-bar"></div>
+      <div class="sc-bd">
+        <div class="sc-av">★</div>
+        <div>
+          <div class="sc-nm">Free Play</div>
+          <div class="sc-nn">No constraints — make your own rules</div>
+          <div class="sc-tags" style="margin-top:6px">
+            <span class="sc-tag">Your Strategy</span>
+            <span class="sc-tag">No Modifiers</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sh-foot">
+    <button class="btn-tank" id="btnTank" onclick="enterTank()">Enter the Tank →</button>
+    <button class="btn-learn" onclick="goToLearn()">Learn the Basics</button>
+    <div class="sh-info" id="shInfo"></div>
+  </div>
+</div>
+
+<!-- ======== CONFIRMATION OVERLAY ======== -->
+<div class="overlay" id="ovConf">
+  <div class="ov-card">
+    <div class="check" id="ovCheck" style="background:linear-gradient(135deg,var(--gold-dm),var(--gold));color:#090c14">✓</div>
+    <h2 id="ovTitle">You're In!</h2>
+    <p id="ovMsg">Pitches and deal-making coming in the next update.</p>
+    <div class="ov-terms" id="ovTerms" style="display:none"></div>
+    <div class="ov-counter" id="ovCounter" style="display:none"></div>
+    <button class="btn-go" id="ovPrimary" onclick="goToPitch()">See the Pitch →</button>
+    <button class="pi-back" id="ovSecondary" onclick="closeOv()">← Change Shark</button>
+  </div>
+</div>
+
+<!-- ======== PITCH SCREEN ======== -->
+<div class="scr pitch" id="scrPitch">
+  <div class="stripe"></div>
+  <div class="pi-hdr">
+    <div class="logo">
+      <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" style="width:22px;height:22px">
+        <path d="M24 2l3 18.5 19-2.5-14 8 9 18-17-12-17 12 9-18L3 18l19 2.5z" fill="url(#gG)"/>
+        <circle cx="24" cy="20" r="4.5" fill="#0d1120" stroke="url(#gG)" stroke-width="1"/>
+        <text x="24" y="23" text-anchor="middle" fill="url(#gG)"
+              font-family="Outfit,system-ui" font-size="7" font-weight="700">$</text>
+      </svg>
+      <div class="logo-txt" style="font-size:15px"><span class="s1">Spark</span><span class="s2">Finance</span></div>
+    </div>
+    <div class="pi-shark" id="piShark"></div>
+    <div class="fund" id="fundPitch"><span class="fund-lbl">Fund:</span> $500K</div>
+    <button class="btn-port" onclick="openPort()">Portfolio</button>
+  </div>
+
+  <div class="pi-body">
+    <div class="pi-enter">A Pitcher Enters the Tank</div>
+    <div class="pi-card" id="piCard">
+      <div class="pi-card-bar" id="piBar"></div>
+      <div class="pi-card-bd">
+        <div class="pi-av" id="piAv">F</div>
+        <div class="pi-name" id="piName"></div>
+        <div class="pi-desc" id="piDesc"></div>
+        <div class="pi-stats">
+          <div class="pi-stat">
+            <div class="pi-stat-lbl">Asking</div>
+            <div class="pi-stat-val" id="piAsk"></div>
+          </div>
+          <div class="pi-stat">
+            <div class="pi-stat-lbl">Monthly Revenue</div>
+            <div class="pi-stat-val" id="piRev"></div>
+          </div>
+        </div>
+        <div class="pi-quote" id="piQuote"></div>
+        <div class="pi-founder" id="piFounder"></div>
+      </div>
+    </div>
+
+    <div class="pi-dd" id="piDD">
+      <div class="pi-dd-title">Ask a Question</div>
+      <div class="pi-dd-btns" id="piDDbtns"></div>
+      <div class="pi-dd-answers" id="piDDanswers"></div>
+    </div>
+  </div>
+
+  <div class="pi-foot">
+    <button class="btn-offer" onclick="makeOffer()">Make Your Offer →</button>
+    <button class="pi-back" onclick="backToSharks()">← Change Shark</button>
+  </div>
+</div>
+
+<!-- ======== DUE DILIGENCE SCREEN ======== -->
+<div class="scr dd" id="scrDD">
+  <div class="stripe"></div>
+  <div class="dd-hdr">
+    <div class="logo">
+      <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" style="width:22px;height:22px">
+        <path d="M24 2l3 18.5 19-2.5-14 8 9 18-17-12-17 12 9-18L3 18l19 2.5z" fill="url(#gG)"/>
+        <circle cx="24" cy="20" r="4.5" fill="#0d1120" stroke="url(#gG)" stroke-width="1"/>
+        <text x="24" y="23" text-anchor="middle" fill="url(#gG)"
+              font-family="Outfit,system-ui" font-size="7" font-weight="700">$</text>
+      </svg>
+      <div class="logo-txt" style="font-size:15px"><span class="s1">Spark</span><span class="s2">Finance</span></div>
+    </div>
+    <div class="dd-shark" id="ddShark"></div>
+    <div class="fund" id="fundDD"><span class="fund-lbl">Fund:</span> $500K</div>
+    <button class="btn-port" onclick="openPort()">Portfolio</button>
+  </div>
+
+  <div class="dd-body">
+    <div class="dd-phase">Due Diligence</div>
+    <div class="dd-sub" id="ddSub">Ask up to 3 questions before making your offer</div>
+
+    <div class="dd-pitch-mini">
+      <div class="dd-mini-av" id="ddMiniAv">F</div>
+      <div>
+        <div class="dd-mini-name" id="ddMiniName"></div>
+        <div class="dd-mini-ask" id="ddMiniAsk"></div>
+      </div>
+    </div>
+
+    <div class="dd-questions" id="ddQuestions"></div>
+    <div class="dd-answers" id="ddAnswers"></div>
+    <div class="dd-count" id="ddCount">0 of 3 questions asked</div>
+  </div>
+
+  <div class="dd-foot">
+    <button class="btn-offer" onclick="makeOffer()">I've Heard Enough — Make Your Offer →</button>
+    <button class="pi-back" onclick="backToPitchFromDD()">← Back to Pitch</button>
+  </div>
+</div>
+
+<!-- ======== OFFER SCREEN ======== -->
+<div class="scr offer" id="scrOffer">
+  <div class="stripe"></div>
+  <div class="of-hdr">
+    <div class="logo">
+      <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" style="width:22px;height:22px">
+        <path d="M24 2l3 18.5 19-2.5-14 8 9 18-17-12-17 12 9-18L3 18l19 2.5z" fill="url(#gG)"/>
+        <circle cx="24" cy="20" r="4.5" fill="#0d1120" stroke="url(#gG)" stroke-width="1"/>
+        <text x="24" y="23" text-anchor="middle" fill="url(#gG)"
+              font-family="Outfit,system-ui" font-size="7" font-weight="700">$</text>
+      </svg>
+      <div class="logo-txt" style="font-size:15px"><span class="s1">Spark</span><span class="s2">Finance</span></div>
+    </div>
+    <div class="of-shark" id="ofShark"></div>
+    <div class="fund" id="fundOffer"><span class="fund-lbl">Fund:</span> $500K</div>
+    <button class="btn-port" onclick="openPort()">Portfolio</button>
+  </div>
+
+  <div class="of-body">
+    <div class="of-remind">
+      <div class="of-remind-bar" id="ofRemindBar"></div>
+      <div class="of-remind-bd">
+        <div class="of-remind-top">
+          <div class="of-remind-av" id="ofRemindAv">F</div>
+          <div>
+            <div class="of-remind-name" id="ofPitchName"></div>
+            <div class="of-remind-ask" id="ofPitchAsk"></div>
+          </div>
+        </div>
+        <div class="of-val-row">
+          <span class="of-val-lbl">Their Valuation</span>
+          <span class="of-val-num" id="ofTheirVal"></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="of-form">
+      <div class="of-form-title">Your Offer</div>
+      <div class="of-row">
+        <div class="of-fld">
+          <label for="ofAmt">Investment ($)</label>
+          <input type="number" id="ofAmt" min="0" step="1000" oninput="updateVal()">
+        </div>
+        <div class="of-fld">
+          <label for="ofEq">Equity (%)</label>
+          <input type="number" id="ofEq" min="0" max="100" step="1" oninput="updateVal()">
+        </div>
+      </div>
+      <div class="of-fld" style="margin-bottom:0">
+        <label for="ofDeal">Deal Type</label>
+        <select id="ofDeal">
+          <option>Equity Only</option>
+          <option>Royalty Deal</option>
+          <option>Licensing Deal</option>
+        </select>
+      </div>
+      <div class="of-your-val">
+        <span class="of-your-val-lbl">Your Implied Valuation</span>
+        <span class="of-your-val-num" id="ofYourVal"></span>
+      </div>
+      <div class="of-fund-info" id="ofFundInfo"></div>
+    </div>
+  </div>
+
+  <div class="of-foot">
+    <button class="btn-deal" id="btnDeal" onclick="doDeal()">Make the Deal</button>
+    <button class="btn-out" onclick="doOut()">I'm Out</button>
+    <button class="of-back" onclick="backToPitch()">← Back to Pitch</button>
+  </div>
+</div>
+
+<!-- ======== LEARN SCREEN ======== -->
+<div class="scr learn" id="scrLearn">
+  <div class="stripe"></div>
+  <div class="ln-hdr">
+    <div class="logo">
+      <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" style="width:22px;height:22px">
+        <path d="M24 2l3 18.5 19-2.5-14 8 9 18-17-12-17 12 9-18L3 18l19 2.5z" fill="url(#gG)"/>
+        <circle cx="24" cy="20" r="4.5" fill="#0d1120" stroke="url(#gG)" stroke-width="1"/>
+        <text x="24" y="23" text-anchor="middle" fill="url(#gG)"
+              font-family="Outfit,system-ui" font-size="7" font-weight="700">$</text>
+      </svg>
+      <div class="logo-txt" style="font-size:15px"><span class="s1">Spark</span><span class="s2">Finance</span></div>
+    </div>
+  </div>
+
+  <div class="ln-title" id="lnTitleBlock">
+    <h1>Learn</h1>
+    <p>Master the fundamentals before entering the tank.</p>
+  </div>
+
+  <div class="ln-grid" id="lnGrid"></div>
+
+  <div class="ln-soon" id="lnSoon">
+    <div class="ln-soon-badge">🔒</div>
+    <div class="ln-soon-title" id="lnSoonTitle">Coming Soon</div>
+    <div class="ln-soon-sub" id="lnSoonSub">This lesson is being built. Check back soon!</div>
+    <button class="ln-soon-back" onclick="backToLessons()">← Back to Lessons</button>
+  </div>
+
+  <div class="ln-content" id="lnContent"></div>
+
+  <div class="ln-foot" id="lnFoot">
+    <button class="pi-back" onclick="backFromLearn()">← Back to Home</button>
+  </div>
+</div>
+
+<!-- ======== PORTFOLIO OVERLAY ======== -->
+<div class="overlay" id="ovPort">
+  <div class="ov-card" style="max-width:400px;text-align:left">
+    <div class="port-hdr">
+      <h2>Portfolio</h2>
+      <button class="port-close" onclick="closePort()">&times;</button>
+    </div>
+    <div id="portBody"></div>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+
+  var G = { name: '', shark: null, pitch: null, fund: 500000, wins: 0, losses: 0, passes: 0, counterUsed: false, rivalOffer: null, rivalName: '', ddAsked: 0, deals: [] };
+
+  var SHARKS = {
+    kevin:   { name: 'Victor Sterling',   nick: 'The Dealmaker'        },
+    lori:    { name: 'Diana Reeves',       nick: 'The Retail Queen'     },
+    mark:    { name: 'Marcus Chen',        nick: 'The Maverick'         },
+    barbara: { name: 'Grace Morales',      nick: 'The People\'s Investor' },
+    free:    { name: 'Free Play',          nick: 'No Constraints'       }
+  };
+
+  var PITCHES = [
+    {
+      name: 'FreshPack',
+      desc: 'Eco-friendly reusable lunch containers designed for students. No more single-use plastic bags or wasteful packaging — just durable, dishwasher-safe containers that fit any backpack.',
+      ask: '$50K for 20%',
+      revenue: '$5K/month',
+      fairValue: 200000,
+      quote: "We\u2019re tired of throwing away plastic bags every day.",
+      founder: 'Maya Torres',
+      accent: '#2dd4a0',
+      accentLt: '#6ee7b7',
+      initial: 'F'
+    },
+    {
+      name: 'StudyBuddy',
+      desc: 'An AI-powered homework helper app with 5,000 active users. Students snap a photo of any problem and get step-by-step explanations, not just answers.',
+      ask: '$100K for 15%',
+      revenue: '$12K/month',
+      fairValue: 480000,
+      quote: "Every student deserves a tutor in their pocket.",
+      founder: 'Jordan Park',
+      accent: '#3680f0',
+      accentLt: '#64a8fa',
+      initial: 'S'
+    },
+    {
+      name: 'GreenThread',
+      desc: 'Sustainable teen fashion brand using recycled materials. Every piece is designed by teens, for teens — and each purchase diverts plastic from landfills.',
+      ask: '$75K for 25%',
+      revenue: '$8K/month',
+      fairValue: 200000,
+      quote: "Looking good shouldn\u2019t cost the planet.",
+      founder: 'Ava Chen',
+      accent: '#d95a6a',
+      accentLt: '#f09090',
+      initial: 'G'
+    },
+    {
+      name: 'SnackStack',
+      desc: 'Healthy vending machines for schools stocked with nutritionist-approved snacks. Already installed in 12 schools and growing fast.',
+      ask: '$200K for 20%',
+      revenue: '$40K/month',
+      fairValue: 800000,
+      quote: "We\u2019re replacing junk food one school at a time.",
+      founder: 'Liam Rodriguez',
+      accent: '#e8953a',
+      accentLt: '#f0b060',
+      initial: 'S'
+    },
+    {
+      name: 'BuzzJuice',
+      desc: 'Trendy energy drink brand targeting teens with bold flavors and social-media-driven marketing. Revenue is climbing fast, but ingredient costs and pending FDA compliance reviews add hidden risk.',
+      ask: '$120K for 15%',
+      revenue: '$30K/month',
+      fairValue: 150000,
+      quote: "We\u2019re the next big thing in teen beverages.",
+      founder: 'Tyler Nash',
+      accent: '#c4cc2e',
+      accentLt: '#d8e04a',
+      initial: 'B'
+    },
+    {
+      name: 'FlexGear',
+      desc: 'Custom phone cases with swappable magnetic designs so teens can switch their look daily. Decent margins and a loyal niche, but growth has stalled and the founder\u2019s plans for the money are vague.',
+      ask: '$60K for 20%',
+      revenue: '$18K/month',
+      fairValue: 120000,
+      quote: "Every teen wants a case that matches their mood.",
+      founder: 'Priya Desai',
+      accent: '#9b59b6',
+      accentLt: '#b88ed0',
+      initial: 'F'
+    }
+  ];
+
+  var DD_DATA = {
+    'FreshPack': [
+      { q: 'What are your profit margins?', a: 'About 35%. Materials are affordable, but we\u2019re still small-batch so manufacturing costs eat into margins more than we\u2019d like.', flag: 'neutral' },
+      { q: 'Who are your competitors?', a: 'Bentgo, PackIt, LunchBots \u2014 the reusable container space is pretty crowded. We\u2019re betting on student-specific sizing and school partnerships to stand out.', flag: 'red' },
+      { q: 'What\u2019s your biggest risk?', a: 'Scaling production. We\u2019re hand-packing right now and can only do about 500 units a month. We\u2019d need a manufacturer to grow beyond that.', flag: 'red' },
+      { q: 'How do you plan to use the investment?', a: 'Production tooling and getting into school bookstores. We already have pilot programs lined up with 3 schools.', flag: 'green' }
+    ],
+    'StudyBuddy': [
+      { q: 'How fast are you growing month over month?', a: '22% month-over-month user growth. We went from 1,200 to 5,000 active users in just 6 months.', flag: 'green' },
+      { q: 'What are your profit margins?', a: 'About 70%. Our main cost is AI API calls, and those keep getting cheaper every quarter as models improve.', flag: 'green' },
+      { q: 'Who are your competitors?', a: 'Photomath and Chegg, but they just give answers. We teach the process step-by-step \u2014 our 30-day retention is 3x theirs.', flag: 'green' },
+      { q: 'What\u2019s your biggest risk?', a: 'AI costs could spike if our provider changes pricing, but we\u2019re starting to build our own lightweight models to reduce dependency.', flag: 'neutral' }
+    ],
+    'GreenThread': [
+      { q: 'What are your profit margins?', a: 'Around 20%. Sustainable materials cost more, and we haven\u2019t hit the volume yet to negotiate better supplier rates.', flag: 'red' },
+      { q: 'What\u2019s your customer acquisition cost?', a: 'About $45 per customer. Social media helps, but influencer partnerships are really expensive in the fashion space.', flag: 'red' },
+      { q: 'Who are your competitors?', a: 'Honestly? Fast fashion giants like Shein and H&M\u2019s Conscious line. We\u2019re niche, but our customers are loyal because they genuinely care about sustainability.', flag: 'red' },
+      { q: 'How do you plan to use the investment?', a: 'Inventory for our fall collection and pop-ups at 3 local malls to build brand awareness and test new markets.', flag: 'neutral' }
+    ],
+    'SnackStack': [
+      { q: 'What are your profit margins?', a: '52% margins. We buy snacks in bulk, the machines are leased, and schools love us because we replace their old junk-food vending contracts.', flag: 'green' },
+      { q: 'How fast are you growing month over month?', a: 'Adding 2\u20133 new schools per month. We have a waitlist of 40 schools \u2014 demand is way outpacing our installation capacity right now.', flag: 'green' },
+      { q: 'What\u2019s your customer acquisition cost?', a: 'Nearly zero. School administrators refer us to other schools in their district. We haven\u2019t spent a dollar on marketing.', flag: 'green' },
+      { q: 'What\u2019s your biggest risk?', a: 'Regulatory changes around school food standards. So far every new regulation has actually helped us, but a future shift could go either way.', flag: 'neutral' }
+    ],
+    'BuzzJuice': [
+      { q: 'What are your profit margins?', a: 'About 8% right now. Premium ingredients like natural caffeine and adaptogens are expensive, but we think margins will improve at scale.', flag: 'red' },
+      { q: 'Who are your main competitors?', a: 'Red Bull, Monster, Prime, Celsius \u2014 it\u2019s a crowded market, but we think our branding resonates with Gen Z more than theirs does.', flag: 'red' },
+      { q: 'How fast are you growing?', a: '40% month over month. We went viral on TikTok twice and keep getting reorders from the same stores.', flag: 'green' },
+      { q: 'Any regulatory concerns?', a: 'We have an FDA compliance review pending on our caffeine labeling. Our lawyer says it\u2019s routine, but it could delay our next production run.', flag: 'red' }
+    ],
+    'FlexGear': [
+      { q: 'What are your profit margins?', a: '52% per case. We manufacture overseas and sell direct-to-consumer, so we keep most of the margin.', flag: 'green' },
+      { q: 'Who are your main competitors?', a: 'Casetify is the big one, but we\u2019re half their price. We also have the swappable design angle they don\u2019t offer.', flag: 'green' },
+      { q: 'How fast are you growing?', a: 'Flat for about 3 months. We\u2019ve been stuck at $18K and really need the investment to figure out our marketing strategy.', flag: 'red' },
+      { q: 'How do you plan to use the investment?', a: 'Honestly, a bunch of things \u2014 some marketing, maybe a rebrand, and I need to cover some personal expenses that have been piling up while I bootstrapped this.', flag: 'red' }
+    ]
+  };
+
+  var QUICK_DD = {
+    'FreshPack': [
+      { q: 'What are your margins?', a: 'About 35% after manufacturing costs', flag: 'green' },
+      { q: "Who\u2019s your competition?", a: 'Lots of reusable container brands, but none target students specifically', flag: 'yellow' },
+      { q: 'How are you growing?', a: '15% month over month from school partnerships', flag: 'green' }
+    ],
+    'StudyBuddy': [
+      { q: 'What are your margins?', a: "82% \u2014 it\u2019s mostly software", flag: 'green' },
+      { q: "Who\u2019s your competition?", a: 'Chegg, but we focus on real-time help, not just answers', flag: 'yellow' },
+      { q: 'How are you growing?', a: '25% month over month, mostly word of mouth', flag: 'green' }
+    ],
+    'GreenThread': [
+      { q: 'What are your margins?', a: "Only 18% \u2014 sustainable materials are expensive", flag: 'red' },
+      { q: "Who\u2019s your competition?", a: "Shein, H&M \u2014 they\u2019re way cheaper", flag: 'red' },
+      { q: 'How are you growing?', a: "5% month over month, it\u2019s been slow", flag: 'red' }
+    ],
+    'SnackStack': [
+      { q: 'What are your margins?', a: '45% per machine after restocking costs', flag: 'green' },
+      { q: "Who\u2019s your competition?", a: 'Traditional vending companies, but schools want healthier options', flag: 'green' },
+      { q: 'How are you growing?', a: '30% month over month, 12 new schools this quarter', flag: 'green' }
+    ],
+    'BuzzJuice': [
+      { q: 'What are your margins?', a: 'About 8% \u2014 premium ingredients are costly', flag: 'red' },
+      { q: "Who\u2019s your competition?", a: 'Red Bull, Monster, Prime \u2014 it\u2019s a crowded market', flag: 'red' },
+      { q: 'How are you growing?', a: '40% month over month right now', flag: 'green' }
+    ],
+    'FlexGear': [
+      { q: 'What are your margins?', a: '52% per case', flag: 'green' },
+      { q: "Who\u2019s your competition?", a: 'Casetify, but we\u2019re half the price', flag: 'green' },
+      { q: 'How are you growing?', a: 'Flat for 3 months, we need the money to figure out marketing', flag: 'red' }
+    ]
+  };
+
+  /* ---- NAVIGATION ---- */
+  function show(id) {
+    var all = document.querySelectorAll('.scr');
+    for (var i = 0; i < all.length; i++) all[i].classList.remove('on');
+    document.getElementById(id).classList.add('on');
+    updateAllFund();
+  }
+
+  /* ---- AUTH TAB SWITCH ---- */
+  window.swTab = function(btn) {
+    var tabs = document.querySelectorAll('.tab');
+    for (var i = 0; i < tabs.length; i++) tabs[i].classList.remove('on');
+    btn.classList.add('on');
+    var forms = document.querySelectorAll('.frm');
+    for (var j = 0; j < forms.length; j++) forms[j].classList.remove('on');
+    document.getElementById(btn.dataset.t === 'si' ? 'fSi' : 'fCa').classList.add('on');
+    clearErrors();
+  };
+
+  function clearErrors() {
+    var errs = document.querySelectorAll('.err');
+    for (var i = 0; i < errs.length; i++) errs[i].style.display = 'none';
+  }
+
+  function showErr(id) {
+    document.getElementById(id).style.display = 'block';
+  }
+
+  function validEmail(v) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v); }
+
+  /* ---- SIGN IN ---- */
+  window.doSignIn = function() {
+    clearErrors();
+    var em = document.getElementById('siE').value.trim();
+    var pw = document.getElementById('siP').value;
+    var ok = true;
+    if (!validEmail(em)) { showErr('siEerr'); ok = false; }
+    if (!pw) { showErr('siPerr'); ok = false; }
+    if (!ok) return;
+    G.name = em.split('@')[0].replace(/[._]/g,' ').replace(/\b\w/g, function(c){return c.toUpperCase();});
+    goSharks();
+  };
+
+  /* ---- CREATE ACCOUNT ---- */
+  window.doCreate = function() {
+    clearErrors();
+    var nm = document.getElementById('caN').value.trim();
+    var em = document.getElementById('caE').value.trim();
+    var pw = document.getElementById('caP').value;
+    var ok = true;
+    if (!nm) { showErr('caNerr'); ok = false; }
+    if (!validEmail(em)) { showErr('caEerr'); ok = false; }
+    if (pw.length < 6) { showErr('caPerr'); ok = false; }
+    if (!ok) return;
+    G.name = nm;
+    goSharks();
+  };
+
+  /* ---- GUEST ---- */
+  window.doGuest = function() { G.name = ''; goSharks(); };
+
+  function goSharks() {
+    document.getElementById('pname').textContent = G.name || 'Guest';
+    loadPortfolio();
+    show('scrSharks');
+  }
+
+  /* ---- SHARK SELECTION ---- */
+  window.pickShark = function(card) {
+    var cards = document.querySelectorAll('.sc');
+    for (var i = 0; i < cards.length; i++) cards[i].classList.remove('sel');
+    card.classList.add('sel');
+    G.shark = card.dataset.sh;
+    document.getElementById('btnTank').classList.add('rdy');
+    var s = SHARKS[G.shark];
+    document.getElementById('shInfo').textContent = 'Playing as ' + s.name;
+  };
+
+  /* Keyboard support for cards */
+  document.addEventListener('keydown', function(e) {
+    if ((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('sc')) {
+      e.preventDefault();
+      e.target.click();
+    }
+  });
+
+  /* ---- ENTER THE TANK ---- */
+  window.enterTank = function() {
+    if (!G.shark) return;
+    var s = SHARKS[G.shark];
+    var greeting = G.name ? (G.name + ', you\'re') : 'You\'re';
+    document.getElementById('ovTitle').textContent = greeting + ' in!';
+    var line = G.shark === 'free'
+      ? 'Free Play mode — no modifiers. Ready to hear a pitch?'
+      : 'Playing as ' + s.name + ' (' + s.nick + '). Ready to hear a pitch?';
+    document.getElementById('ovMsg').textContent = line;
+
+    var accent = { kevin:'#c8a44c', lori:'#d95a6a', mark:'#3680f0', barbara:'#2dd4a0', free:'var(--gold)' };
+    var ch = document.getElementById('ovCheck');
+    ch.textContent = '\u2713';
+    ch.style.background = 'linear-gradient(135deg,' + accent[G.shark] + ',' + accent[G.shark] + 'cc)';
+
+    document.getElementById('ovTerms').style.display = 'none';
+    document.getElementById('ovCounter').style.display = 'none';
+
+    document.getElementById('ovConf').classList.add('on');
+    var pri = document.getElementById('ovPrimary');
+    pri.textContent = 'See the Pitch \u2192';
+    pri.onclick = window.goToPitch;
+    var sec = document.getElementById('ovSecondary');
+    sec.textContent = '\u2190 Change Shark';
+    sec.style.display = '';
+    sec.onclick = window.closeOv;
+  };
+
+  window.closeOv = function() {
+    document.getElementById('ovConf').classList.remove('on');
+    var reveal = document.getElementById('ovReveal');
+    if (reveal) reveal.remove();
+  };
+
+  /* ---- PITCH SCREEN ---- */
+  function pickRandomPitch() {
+    var idx = Math.floor(Math.random() * PITCHES.length);
+    return PITCHES[idx];
+  }
+
+  function populatePitch(p) {
+    G.pitch = p;
+    document.getElementById('piAv').textContent = p.initial;
+    document.getElementById('piAv').style.background = 'linear-gradient(135deg,' + p.accent + ',' + p.accentLt + ')';
+    document.getElementById('piBar').style.background = 'linear-gradient(90deg,' + p.accent + ',' + p.accentLt + ')';
+    document.getElementById('piName').textContent = p.name;
+    document.getElementById('piDesc').textContent = p.desc;
+    document.getElementById('piAsk').textContent = p.ask;
+    document.getElementById('piAsk').style.color = p.accentLt;
+    document.getElementById('piRev').textContent = p.revenue;
+    document.getElementById('piQuote').textContent = '\u201C' + p.quote + '\u201D';
+    document.getElementById('piQuote').style.borderLeftColor = p.accent;
+    document.getElementById('piFounder').textContent = '\u2014 ' + p.founder + ', ' + p.name;
+
+    var s = SHARKS[G.shark];
+    document.getElementById('piShark').textContent = s.name;
+
+    // Populate quick DD questions
+    var qBtns = document.getElementById('piDDbtns');
+    qBtns.innerHTML = '';
+    document.getElementById('piDDanswers').innerHTML = '';
+    var qData = QUICK_DD[p.name] || [];
+    for (var qi = 0; qi < qData.length; qi++) {
+      var qBtn = document.createElement('button');
+      qBtn.className = 'pi-dd-btn';
+      qBtn.textContent = qData[qi].q;
+      qBtn.dataset.idx = qi;
+      qBtn.onclick = (function(idx) { return function() { window.askQuickDD(idx); }; })(qi);
+      qBtns.appendChild(qBtn);
+    }
+  }
+
+  window.askQuickDD = function(idx) {
+    var p = G.pitch;
+    var qData = (QUICK_DD[p.name] || [])[idx];
+    if (!qData) return;
+    var btns = document.querySelectorAll('.pi-dd-btn');
+    if (btns[idx].classList.contains('asked')) return;
+    btns[idx].classList.add('asked');
+
+    var ans = document.createElement('div');
+    ans.className = 'pi-dd-ans';
+    ans.innerHTML = '<div class="pi-dd-ans-q">' + qData.q + '</div>' +
+      '<div class="pi-dd-ans-a flag-' + qData.flag + '">\u201C' + qData.a + '\u201D</div>';
+    document.getElementById('piDDanswers').appendChild(ans);
+  };
+
+  window.goToPitch = function() {
+    document.getElementById('ovConf').classList.remove('on');
+    populatePitch(pickRandomPitch());
+    show('scrPitch');
+  };
+
+  window.backToSharks = function() {
+    show('scrSharks');
+  };
+
+  window.makeOffer = function() {
+    if (!G.pitch) return;
+    var p = G.pitch;
+    var s = SHARKS[G.shark];
+    var parsed = parseAsk(p.ask);
+
+    // Populate reminder card
+    document.getElementById('ofRemindAv').textContent = p.initial;
+    document.getElementById('ofRemindAv').style.background = 'linear-gradient(135deg,' + p.accent + ',' + p.accentLt + ')';
+    document.getElementById('ofRemindBar').style.background = 'linear-gradient(90deg,' + p.accent + ',' + p.accentLt + ')';
+    document.getElementById('ofPitchName').textContent = p.name;
+    document.getElementById('ofPitchName').style.color = p.accentLt;
+    document.getElementById('ofPitchAsk').textContent = 'Asking ' + p.ask + ' equity';
+    var theirVal = parsed.equity > 0 ? parsed.amount / (parsed.equity / 100) : 0;
+    document.getElementById('ofTheirVal').textContent = fmtVal(theirVal);
+    document.getElementById('ofTheirVal').style.color = p.accentLt;
+
+    // Shark name in header
+    document.getElementById('ofShark').textContent = s.name;
+
+    // Pre-fill form with entrepreneur's ask
+    document.getElementById('ofAmt').value = parsed.amount;
+    document.getElementById('ofEq').value = parsed.equity;
+    document.getElementById('ofDeal').selectedIndex = 0;
+
+    updateVal();
+    show('scrOffer');
+  };
+
+  function parseAsk(str) {
+    var m = str.match(/\$([\d.]+)(K|M)?\s+for\s+(\d+)%/i);
+    if (!m) return { amount: 0, equity: 0 };
+    var n = parseFloat(m[1]);
+    if (m[2] && m[2].toUpperCase() === 'K') n *= 1000;
+    if (m[2] && m[2].toUpperCase() === 'M') n *= 1000000;
+    return { amount: n, equity: parseInt(m[3]) };
+  }
+
+  function fmtVal(n) {
+    if (!isFinite(n) || n <= 0) return '\u2014';
+    return '$' + Math.round(n).toLocaleString();
+  }
+
+  function fmtFund(n) {
+    if (n >= 1000000) return '$' + (n / 1000000).toFixed(1) + 'M';
+    if (n >= 1000) return '$' + Math.round(n / 1000) + 'K';
+    return '$' + n;
+  }
+
+  function updateAllFund() {
+    var txt = fmtFund(G.fund);
+    var els = document.querySelectorAll('.fund');
+    for (var i = 0; i < els.length; i++) {
+      els[i].innerHTML = '<span class="fund-lbl">Fund:</span> ' + txt;
+    }
+  }
+
+  window.updateVal = function() {
+    var amt = parseFloat(document.getElementById('ofAmt').value) || 0;
+    var eq = parseFloat(document.getElementById('ofEq').value) || 0;
+    var val = eq > 0 ? amt / (eq / 100) : 0;
+    document.getElementById('ofYourVal').textContent = fmtVal(val);
+    // Fund check
+    var info = document.getElementById('ofFundInfo');
+    var btn = document.getElementById('btnDeal');
+    if (amt > G.fund) {
+      info.textContent = 'Not enough funds! You have ' + fmtFund(G.fund) + ' remaining.';
+      info.className = 'of-fund-info low';
+      btn.disabled = true;
+      btn.style.opacity = '.35';
+    } else {
+      info.textContent = 'Available: ' + fmtFund(G.fund) + (amt > 0 ? '  \u2192  ' + fmtFund(G.fund - amt) + ' after deal' : '');
+      info.className = 'of-fund-info';
+      btn.disabled = false;
+      btn.style.opacity = '';
+    }
+  };
+
+  function showCounter() {
+    var c = document.getElementById('ovCounter');
+    c.innerHTML = '<span class="w">Wins: ' + G.wins + '</span><span class="l">Losses: ' + G.losses + '</span><span class="p">Passed: ' + G.passes + '</span>';
+    c.style.display = '';
+  }
+
+  function setupResultButtons() {
+    var pri = document.getElementById('ovPrimary');
+    pri.textContent = 'Play Again \u2192';
+    pri.onclick = window.playAgain;
+    var sec = document.getElementById('ovSecondary');
+    sec.textContent = '\u2190 Change Shark';
+    sec.style.display = '';
+    sec.onclick = window.changeShark;
+
+    // Remove old counter button if present
+    var oldBtn = document.getElementById('btnCounterOffer');
+    if (oldBtn) oldBtn.remove();
+    // Remove old counter form if present
+    var oldForm = document.getElementById('coForm');
+    if (oldForm) oldForm.remove();
+
+    // Show counter button only on a loss and if not already used
+    if (G.rivalOffer && !G.counterUsed) {
+      var coBtn = document.createElement('button');
+      coBtn.id = 'btnCounterOffer';
+      coBtn.className = 'btn-counter';
+      coBtn.textContent = 'Make a Counter Offer';
+      coBtn.onclick = window.showCounterForm;
+      pri.parentNode.insertBefore(coBtn, pri);
+    }
+  }
+
+  window.playAgain = function() {
+    document.getElementById('ovConf').classList.remove('on');
+    var reveal = document.getElementById('ovReveal');
+    if (reveal) reveal.remove();
+    populatePitch(pickRandomPitch());
+    show('scrPitch');
+  };
+
+  window.changeShark = function() {
+    document.getElementById('ovConf').classList.remove('on');
+    var reveal = document.getElementById('ovReveal');
+    if (reveal) reveal.remove();
+    show('scrSharks');
+  };
+
+  window.doDeal = function() {
+    var amt = parseFloat(document.getElementById('ofAmt').value) || 0;
+    var eq = parseFloat(document.getElementById('ofEq').value) || 0;
+    var deal = document.getElementById('ofDeal').value;
+
+    if (amt <= 0 || eq <= 0) return;
+    if (amt > G.fund) return;
+
+    G.counterUsed = false;
+    var impliedVal = amt / (eq / 100);
+    var fairVal = G.pitch.fairValue;
+    var ratio = impliedVal / fairVal;
+
+    var ch = document.getElementById('ovCheck');
+
+    if (ratio > 1.2) {
+      // OVERPAID — loss even though you got the deal
+      G.losses++;
+      G.fund -= amt;
+      document.getElementById('ovTitle').textContent = 'Overpaid!';
+      ch.textContent = '\u2717';
+      ch.style.background = 'linear-gradient(135deg,#c62828,#ef5350)';
+      document.getElementById('ovMsg').textContent =
+        'You got the deal, but you paid way too much. Your valuation of ' + fmtVal(impliedVal) +
+        ' was ' + Math.round((ratio - 1) * 100) + '% above the company\u2019s real worth.';
+      G.rivalOffer = null;
+    } else if (ratio >= 0.8) {
+      // GOOD DEAL — win
+      G.wins++;
+      G.fund -= amt;
+      document.getElementById('ovTitle').textContent = 'Good Deal!';
+      ch.textContent = '\u2713';
+      ch.style.background = 'linear-gradient(135deg,var(--green-dk),var(--green))';
+      document.getElementById('ovMsg').textContent =
+        'Smart investment! You valued the company fairly and the entrepreneur accepted.';
+      G.rivalOffer = null;
+    } else {
+      // GREAT DEAL attempt — entrepreneur might reject
+      var accepted = Math.random() < 0.35;
+      if (accepted) {
+        G.wins++;
+        G.fund -= amt;
+        document.getElementById('ovTitle').textContent = 'Great Deal!';
+        ch.textContent = '\u2605';
+        ch.style.background = 'linear-gradient(135deg,var(--gold-dm),var(--gold))';
+        document.getElementById('ovMsg').textContent =
+          'Incredible bargain! You got the company at ' + Math.round((1 - ratio) * 100) + '% below its real value.';
+        G.rivalOffer = null;
+      } else {
+        G.losses++;
+        document.getElementById('ovTitle').textContent = 'Rejected!';
+        ch.textContent = '\u2717';
+        ch.style.background = 'linear-gradient(135deg,#c62828,#ef5350)';
+        document.getElementById('ovMsg').textContent =
+          G.pitch.founder + ' felt undervalued and walked away. Your offer put the company at ' +
+          fmtVal(impliedVal) + ' \u2014 below what it\u2019s worth.';
+        G.rivalOffer = { rejected: true };
+        G.rivalName = G.pitch.founder;
+      }
+    }
+
+    // Show terms + fair value reveal
+    var terms = document.getElementById('ovTerms');
+    terms.innerHTML =
+      '<strong>Your offer:</strong> $' + Math.round(amt).toLocaleString() + ' for ' + eq + '% \u2014 ' + deal +
+      '<br><strong>Your implied valuation:</strong> ' + fmtVal(impliedVal);
+    terms.style.display = '';
+
+    // Fair value reveal
+    var reveal = document.getElementById('ovReveal');
+    if (!reveal) {
+      reveal = document.createElement('div');
+      reveal.id = 'ovReveal';
+      reveal.className = 'of-fair-reveal';
+      terms.parentNode.insertBefore(reveal, terms.nextSibling);
+    }
+    var pctOff = Math.round(Math.abs(ratio - 1) * 100);
+    var direction = ratio > 1 ? 'above' : 'below';
+    reveal.innerHTML =
+      '<span class="rv-lbl">Fair Valuation:</span> <span class="rv-val">' + fmtVal(fairVal) + '</span>' +
+      '<br><span class="rv-lbl">Based on:</span> ' + G.pitch.revenue + ' revenue \u00D7 industry multiplier' +
+      '<br><span class="rv-lbl">Your valuation was:</span> ' + pctOff + '% ' + direction + ' fair value';
+
+    recordDeal(G.pitch.name, (document.getElementById('ovTitle').textContent.indexOf('Rejected') >= 0 ? 0 : amt),
+      fairVal, (function(t){ return t.indexOf('Good')>=0?'Good Deal':t.indexOf('Great')>=0?'Great Deal':t.indexOf('Overpaid')>=0?'Overpaid':'Rejected'; })(document.getElementById('ovTitle').textContent));
+
+    updateAllFund();
+    showCounter();
+    setupResultButtons();
+    document.getElementById('ovConf').classList.add('on');
+  };
+
+  window.doOut = function() {
+    G.passes++;
+    var ch = document.getElementById('ovCheck');
+    document.getElementById('ovTitle').textContent = 'You Passed';
+    ch.textContent = '\u2014';
+    ch.style.background = 'linear-gradient(135deg,var(--gold-dm),var(--gold))';
+    document.getElementById('ovMsg').textContent = 'Sometimes the best deal is no deal.';
+
+    document.getElementById('ovTerms').style.display = 'none';
+    var reveal = document.getElementById('ovReveal');
+    if (reveal) reveal.remove();
+
+    recordDeal(G.pitch.name, 0, G.pitch.fairValue, 'Passed');
+
+    showCounter();
+    setupResultButtons();
+    document.getElementById('ovConf').classList.add('on');
+  };
+
+  window.showCounterForm = function() {
+    var coBtn = document.getElementById('btnCounterOffer');
+    if (coBtn) coBtn.remove();
+
+    var fairVal = G.pitch.fairValue;
+    // Pre-fill with values near 100% of fair value as a hint
+    var suggestedEq = 20;
+    var suggestedAmt = Math.round(fairVal * (suggestedEq / 100));
+
+    var form = document.createElement('div');
+    form.id = 'coForm';
+    form.className = 'co-form';
+    form.innerHTML =
+      '<div class="co-lbl">Adjust your offer \u2014 ' + G.rivalName + ' wants a fairer deal</div>' +
+      '<div class="co-rival">Your original valuation was too low.<br>Try offering terms that value the company closer to its worth.</div>' +
+      '<div class="co-row">' +
+        '<div class="co-fld"><label for="coAmt">Investment ($)</label>' +
+          '<input type="number" id="coAmt" min="0" step="1000" value="' + suggestedAmt + '"></div>' +
+        '<div class="co-fld"><label for="coEq">Equity (%)</label>' +
+          '<input type="number" id="coEq" min="1" max="100" step="1" value="' + suggestedEq + '"></div>' +
+      '</div>' +
+      '<div class="co-fld"><label for="coDeal">Deal Type</label>' +
+        '<select id="coDeal"><option>Equity Only</option><option>Royalty Deal</option><option>Licensing Deal</option></select></div>';
+
+    var pri = document.getElementById('ovPrimary');
+    pri.parentNode.insertBefore(form, pri);
+
+    pri.textContent = 'Submit Counter Offer';
+    pri.onclick = window.submitCounter;
+    pri.style.background = 'linear-gradient(135deg,var(--gold-dm),var(--gold))';
+  };
+
+  window.submitCounter = function() {
+    G.counterUsed = true;
+    var coAmt = parseFloat(document.getElementById('coAmt').value) || 0;
+    var coEq = parseFloat(document.getElementById('coEq').value) || 0;
+    var coDeal = document.getElementById('coDeal').value;
+
+    // Fund check
+    if (coAmt > G.fund) {
+      var warn = document.getElementById('coForm');
+      if (warn) {
+        var existing = warn.querySelector('.co-warn');
+        if (!existing) {
+          var w = document.createElement('div');
+          w.className = 'co-warn';
+          w.style.cssText = 'color:#ef5350;font-size:12px;text-align:center;margin-bottom:8px';
+          w.textContent = 'Not enough funds! You have ' + fmtFund(G.fund) + ' remaining.';
+          warn.appendChild(w);
+        }
+      }
+      return;
+    }
+
+    var impliedVal = coEq > 0 ? coAmt / (coEq / 100) : 0;
+    var fairVal = G.pitch.fairValue;
+    var ratio = impliedVal / fairVal;
+
+    var form = document.getElementById('coForm');
+    if (form) form.remove();
+
+    var ch = document.getElementById('ovCheck');
+    var pri = document.getElementById('ovPrimary');
+    pri.style.background = '';
+
+    if (ratio >= 0.8 && ratio <= 1.2) {
+      // Good counter — flip loss to win
+      G.losses--;
+      G.wins++;
+      G.fund -= coAmt;
+      document.getElementById('ovTitle').textContent = 'Counter Accepted!';
+      ch.textContent = '\u2713';
+      ch.style.background = 'linear-gradient(135deg,var(--green-dk),var(--green))';
+      document.getElementById('ovMsg').textContent = G.rivalName + ' accepted your revised offer. Smart deal!';
+    } else if (ratio > 1.2) {
+      // Overpaid on counter — accepted but still a loss
+      G.fund -= coAmt;
+      document.getElementById('ovTitle').textContent = 'Overpaid!';
+      ch.textContent = '\u2717';
+      ch.style.background = 'linear-gradient(135deg,#c62828,#ef5350)';
+      document.getElementById('ovMsg').textContent = G.rivalName + ' accepted, but you overpaid. Still a loss.';
+    } else {
+      // Still too low
+      document.getElementById('ovTitle').textContent = 'Counter Rejected';
+      ch.textContent = '\u2717';
+      ch.style.background = 'linear-gradient(135deg,#c62828,#ef5350)';
+      document.getElementById('ovMsg').textContent = 'Still too low. ' + G.rivalName + ' walked away for good.';
+    }
+
+    var terms = document.getElementById('ovTerms');
+    terms.innerHTML = '<strong>Your counter:</strong> $' + Math.round(coAmt).toLocaleString() + ' for ' + coEq + '% \u2014 ' + coDeal +
+      '<br><strong>Counter valuation:</strong> ' + fmtVal(impliedVal) +
+      '<br><strong>Fair valuation:</strong> ' + fmtVal(fairVal);
+    terms.style.display = '';
+
+    // Remove the fair value reveal (already shown in terms)
+    var reveal = document.getElementById('ovReveal');
+    if (reveal) reveal.remove();
+
+    // Replace original rejection with counter result
+    if (G.deals.length > 0) G.deals.pop();
+    var _ctitle = document.getElementById('ovTitle').textContent;
+    recordDeal(G.pitch.name,
+      _ctitle === 'Counter Rejected' ? 0 : coAmt,
+      fairVal,
+      _ctitle === 'Counter Accepted!' ? 'Good Deal' : _ctitle === 'Overpaid!' ? 'Overpaid' : 'Rejected');
+
+    G.rivalOffer = null;
+    updateAllFund();
+    showCounter();
+    setupResultButtons();
+  };
+
+  /* ---- DUE DILIGENCE ---- */
+  window.startDueDiligence = function() {
+    if (!G.pitch) return;
+    var p = G.pitch;
+    var s = SHARKS[G.shark];
+    G.ddAsked = 0;
+
+    document.getElementById('ddMiniAv').textContent = p.initial;
+    document.getElementById('ddMiniAv').style.background = 'linear-gradient(135deg,' + p.accent + ',' + p.accentLt + ')';
+    document.getElementById('ddMiniName').textContent = p.name;
+    document.getElementById('ddMiniName').style.color = p.accentLt;
+    document.getElementById('ddMiniAsk').textContent = 'Asking ' + p.ask;
+    document.getElementById('ddShark').textContent = s.name;
+
+    var qContainer = document.getElementById('ddQuestions');
+    qContainer.innerHTML = '';
+    var dd = DD_DATA[p.name] || [];
+    for (var i = 0; i < dd.length; i++) {
+      var btn = document.createElement('button');
+      btn.className = 'dd-q-btn';
+      btn.textContent = dd[i].q;
+      btn.dataset.idx = i;
+      btn.onclick = (function(idx) { return function() { window.askDDQuestion(idx); }; })(i);
+      qContainer.appendChild(btn);
+    }
+
+    document.getElementById('ddAnswers').innerHTML = '';
+    document.getElementById('ddCount').textContent = '0 of 3 questions asked';
+    document.getElementById('ddSub').textContent = 'Ask up to 3 questions before making your offer';
+    show('scrDD');
+  };
+
+  window.askDDQuestion = function(idx) {
+    if (G.ddAsked >= 3) return;
+    var p = G.pitch;
+    var dd = (DD_DATA[p.name] || [])[idx];
+    if (!dd) return;
+
+    var btns = document.querySelectorAll('.dd-q-btn');
+    btns[idx].classList.add('asked');
+    G.ddAsked++;
+
+    var ans = document.createElement('div');
+    ans.className = 'dd-ans';
+    var flagLabel = dd.flag === 'green' ? 'Positive Signal' : dd.flag === 'red' ? 'Concerning' : 'Neutral';
+    ans.innerHTML = '<div class="dd-ans-q">' + dd.q + '</div>' +
+      '<div class="dd-ans-a">' + dd.a + '</div>' +
+      '<span class="dd-flag ' + dd.flag + '">' + flagLabel + '</span>';
+    document.getElementById('ddAnswers').appendChild(ans);
+
+    document.getElementById('ddCount').textContent = G.ddAsked + ' of 3 questions asked';
+
+    if (G.ddAsked >= 3) {
+      for (var i = 0; i < btns.length; i++) {
+        if (!btns[i].classList.contains('asked')) btns[i].classList.add('asked');
+      }
+      document.getElementById('ddSub').textContent = 'All questions asked \u2014 ready to make your offer';
+    }
+  };
+
+  window.backToPitchFromDD = function() {
+    show('scrPitch');
+  };
+
+  window.backToDD = function() {
+    show('scrDD');
+  };
+
+  window.backToPitch = function() {
+    show('scrPitch');
+  };
+
+  /* ---- LEARN SCREEN ---- */
+  var LESSONS = [
+    { title: 'What is Valuation?', sub: 'Learn how to figure out what a company is really worth',
+      emoji: '💎', bg: 'rgba(200,164,76,.12)', border: 'rgba(200,164,76,.25)' },
+    { title: 'Equity, Royalties & Licensing', sub: 'Understand the three main deal types and when to use each',
+      emoji: '🤝', bg: 'rgba(45,212,160,.12)', border: 'rgba(45,212,160,.25)' },
+    { title: 'Reading the Numbers', sub: 'How to spot good margins, growth rates, and red flags',
+      emoji: '📊', bg: 'rgba(54,128,240,.12)', border: 'rgba(54,128,240,.25)' },
+    { title: 'The Art of the Deal', sub: 'Tips for making smart offers and avoiding overpaying',
+      emoji: '♟️', bg: 'rgba(217,90,106,.12)', border: 'rgba(217,90,106,.25)' }
+  ];
+
+  function renderLessons() {
+    var grid = document.getElementById('lnGrid');
+    grid.innerHTML = '';
+    for (var i = 0; i < LESSONS.length; i++) {
+      var l = LESSONS[i];
+      var card = document.createElement('div');
+      card.className = 'ln-card';
+      card.setAttribute('role', 'button');
+      card.setAttribute('tabindex', '0');
+      card.dataset.idx = i;
+      card.innerHTML =
+        '<div class="ln-icon" style="background:' + l.bg + ';border:1px solid ' + l.border + '">' + l.emoji + '</div>' +
+        '<div class="ln-card-body">' +
+          '<div class="ln-card-title">' + l.title + '</div>' +
+          '<div class="ln-card-sub">' + l.sub + '</div>' +
+        '</div>' +
+        '<div class="ln-card-arrow">→</div>';
+      card.onclick = (function(idx) { return function() { openLesson(idx); }; })(i);
+      grid.appendChild(card);
+    }
+  }
+
+  function showComingSoon(idx) {
+    var l = LESSONS[idx];
+    document.getElementById('lnSoonTitle').textContent = l.title;
+    document.getElementById('lnSoonSub').textContent = 'This lesson is being built. Check back soon!';
+    document.getElementById('lnGrid').style.display = 'none';
+    document.getElementById('lnTitleBlock').style.display = 'none';
+    document.getElementById('lnSoon').classList.add('on');
+    document.getElementById('lnFoot').style.display = 'none';
+  }
+
+  window.backToLessons = function() {
+    document.getElementById('lnSoon').classList.remove('on');
+    document.getElementById('lnContent').classList.remove('on');
+    document.getElementById('lnGrid').style.display = '';
+    document.getElementById('lnTitleBlock').style.display = '';
+    document.getElementById('lnFoot').style.display = '';
+  };
+
+  function openLesson(idx) {
+    showLessonContent(idx);
+  }
+
+  function showLessonContent(idx) {
+    var container = document.getElementById('lnContent');
+    document.getElementById('lnGrid').style.display = 'none';
+    document.getElementById('lnTitleBlock').style.display = 'none';
+    document.getElementById('lnFoot').style.display = 'none';
+    document.getElementById('lnSoon').classList.remove('on');
+
+    if (idx === 0) {
+      renderLesson1(container);
+    } else if (idx === 1) {
+      renderLesson2(container);
+    } else if (idx === 2) {
+      renderLesson3(container);
+    } else if (idx === 3) {
+      renderLesson4(container);
+    }
+
+    container.classList.add('on');
+    container.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function renderLesson1(el) {
+    var asks = [
+      { amount: 50000, equity: 20, label: '$50,000', eqLabel: '20%', decimal: 0.20, answer: 250000 },
+      { amount: 100000, equity: 10, label: '$100,000', eqLabel: '10%', decimal: 0.10, answer: 1000000 },
+      { amount: 75000, equity: 25, label: '$75,000', eqLabel: '25%', decimal: 0.25, answer: 300000 },
+      { amount: 40000, equity: 20, label: '$40,000', eqLabel: '20%', decimal: 0.20, answer: 200000 },
+      { amount: 60000, equity: 15, label: '$60,000', eqLabel: '15%', decimal: 0.15, answer: 400000 }
+    ];
+    var q = asks[Math.floor(Math.random() * asks.length)];
+    window._quizData = q;
+
+    el.innerHTML =
+      '<h2>What is Valuation?</h2>' +
+      '<div class="ln-section">' +
+        'Valuation is what someone thinks a company is worth — <strong>like a price tag on the whole business.</strong>' +
+      '</div>' +
+      '<div class="ln-section">' +
+        'The simplest way to calculate it: if someone asks for $50,000 for 20% of their company, ' +
+        'they\u2019re saying the whole company is worth <strong>$250,000</strong>. ' +
+        '(That\u2019s $50,000 \u00F7 0.20)' +
+      '</div>' +
+      '<div class="ln-section">' +
+        'But is it <strong>REALLY</strong> worth that? You have to look at the numbers \u2014 ' +
+        'revenue, growth, margins \u2014 to decide. Just because someone <em>says</em> their company ' +
+        'is worth a million dollars doesn\u2019t mean it actually is.' +
+      '</div>' +
+      '<div class="ln-callout">' +
+        '<div class="ln-callout-label">Think About It</div>' +
+        'A company makes $10,000/month and asks for $100K for 10%. That\u2019s a <strong>$1M valuation</strong>. ' +
+        'With $120K annual revenue, would you pay $1M for it? That\u2019s over 8\u00D7 revenue \u2014 ' +
+        'pretty expensive unless they\u2019re growing fast.' +
+      '</div>' +
+      '<div class="ln-quiz">' +
+        '<div class="ln-quiz-prompt"><strong>Try it yourself:</strong> An entrepreneur asks for ' +
+          '<strong>' + q.label + '</strong> for <strong>' + q.eqLabel + '</strong> of their company. ' +
+          'What\u2019s the implied valuation?</div>' +
+        '<div class="ln-quiz-row">' +
+          '<div class="ln-quiz-fld"><label>Your Answer ($)</label>' +
+            '<input type="number" id="quizAnswer" placeholder="e.g. 250000" min="0" step="1000"></div>' +
+          '<button class="ln-quiz-check" onclick="checkQuiz()">Check</button>' +
+        '</div>' +
+        '<div class="ln-quiz-result" id="quizResult"></div>' +
+      '</div>' +
+      '<button class="ln-back-btn" onclick="backToLessons()">\u2190 Back to Lessons</button>';
+  }
+
+  window.checkQuiz = function() {
+    var input = parseFloat(document.getElementById('quizAnswer').value) || 0;
+    var result = document.getElementById('quizResult');
+    var q = window._quizData;
+    if (!q) return;
+
+    if (Math.abs(input - q.answer) / q.answer < 0.05) {
+      result.className = 'ln-quiz-result correct';
+      result.innerHTML = '\u2705 <strong>Correct!</strong> ' + q.label + ' \u00F7 ' + q.decimal +
+        ' = $' + q.answer.toLocaleString() + '. You\u2019re ready to make some deals.';
+    } else {
+      result.className = 'ln-quiz-result wrong';
+      result.innerHTML = 'Not quite. The answer is <strong>$' + q.answer.toLocaleString() + '</strong>. ' +
+        'Formula: ' + q.label + ' \u00F7 ' + q.decimal + ' = $' + q.answer.toLocaleString();
+    }
+    result.style.display = 'block';
+  };
+
+  function renderLesson2(el) {
+    el.innerHTML =
+      '<h2>Equity, Royalties & Licensing</h2>' +
+      '<div class="ln-section">' +
+        'When you invest, you don\u2019t always take equity. There are three main deal types, ' +
+        'and each one works differently.' +
+      '</div>' +
+      '<div class="ln-deal-cards">' +
+        '<div class="ln-deal-card">' +
+          '<h3 style="color:var(--green)">Equity</h3>' +
+          '<p>Equity means you own a piece of the company. If it grows, your piece grows too. ' +
+            'If it fails, you lose your money.</p>' +
+          '<div class="ln-deal-when">Best for: High-growth companies you believe in.</div>' +
+        '</div>' +
+        '<div class="ln-deal-card">' +
+          '<h3 style="color:var(--gold-lt)">Royalty Deal</h3>' +
+          '<p>A royalty deal means you get paid a small amount on every sale \u2014 like $1 per unit sold. ' +
+            'Less risky because you get money back even if the company doesn\u2019t blow up.</p>' +
+          '<div class="ln-deal-when">Best for: Steady businesses with lots of sales.</div>' +
+        '</div>' +
+        '<div class="ln-deal-card">' +
+          '<h3 style="color:#64a8fa">Licensing Deal</h3>' +
+          '<p>Licensing means the company pays you a fee to use something you provide \u2014 like your brand, ' +
+            'your contacts, or your technology.</p>' +
+          '<div class="ln-deal-when">Best for: When you\u2019re bringing something specific to the table.</div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="ln-callout">' +
+        '<div class="ln-callout-label">Quick Cheat Sheet</div>' +
+        '<strong>Equity</strong> = you bet on the company\u2019s future. Big risk, big reward.<br>' +
+        '<strong>Royalties</strong> = you get paid per sale. Safer, steadier returns.<br>' +
+        '<strong>Licensing</strong> = they pay you for access to your stuff. Least risk.' +
+      '</div>' +
+      '<button class="ln-back-btn" onclick="backToLessons()">\u2190 Back to Lessons</button>';
+  }
+
+  function renderLesson3(el) {
+    el.innerHTML =
+      '<h2>Reading the Numbers</h2>' +
+      '<div class="ln-section">' +
+        'Three numbers tell you almost everything about a business:' +
+      '</div>' +
+      '<div class="ln-deal-cards">' +
+        '<div class="ln-deal-card">' +
+          '<h3 style="color:var(--gold-lt)">Profit Margin</h3>' +
+          '<p>How much money the company keeps from each sale. A 50% margin means they keep 50 cents ' +
+            'of every dollar. Under 20% is usually a red flag \u2014 they\u2019re working hard but barely keeping anything.</p>' +
+        '</div>' +
+        '<div class="ln-deal-card">' +
+          '<h3 style="color:var(--green)">Growth Rate</h3>' +
+          '<p>How fast revenue is increasing month over month. 10\u201320% monthly growth is solid. ' +
+            'Under 5% means the business might be stalling. Over 30% is exciting but ask yourself: can it last?</p>' +
+        '</div>' +
+        '<div class="ln-deal-card">' +
+          '<h3 style="color:#64a8fa">Customer Acquisition Cost</h3>' +
+          '<p>How much it costs to get one new customer. If it costs $50 to get a customer who only spends $30, ' +
+            'that\u2019s a business that loses money the more it grows.</p>' +
+        '</div>' +
+      '</div>' +
+      '<div class="ln-callout">' +
+        '<div class="ln-callout-label">Red Flag Combos</div>' +
+        '<strong>High growth + low margins</strong> = burning cash.<br>' +
+        '<strong>Flat growth + high ask</strong> = overvalued.<br>' +
+        '<strong>Great margins + no growth</strong> = stuck.' +
+      '</div>' +
+      '<button class="ln-back-btn" onclick="backToLessons()">\u2190 Back to Lessons</button>';
+  }
+
+  function renderLesson4(el) {
+    el.innerHTML =
+      '<h2>The Art of the Deal</h2>' +
+      '<div class="ln-deal-cards">' +
+        '<div class="ln-deal-card">' +
+          '<h3 style="color:var(--gold-lt)">Rule 1</h3>' +
+          '<p>Never fall in love with a product. Fall in love with the numbers.</p>' +
+        '</div>' +
+        '<div class="ln-deal-card">' +
+          '<h3 style="color:var(--green)">Rule 2</h3>' +
+          '<p>The entrepreneur\u2019s asking price is just a starting point. Most asks are 20\u201340% higher ' +
+            'than fair value \u2014 they expect to negotiate.</p>' +
+        '</div>' +
+        '<div class="ln-deal-card">' +
+          '<h3 style="color:#64a8fa">Rule 3</h3>' +
+          '<p>Ask all your due diligence questions. The answers they dodge matter more than the answers they give.</p>' +
+        '</div>' +
+        '<div class="ln-deal-card">' +
+          '<h3 style="color:#e8953a">Rule 4</h3>' +
+          '<p>Match your deal type to the business. High-volume, low-margin business? Royalties. ' +
+            'High-growth tech? Equity. Niche product? Licensing.</p>' +
+        '</div>' +
+        '<div class="ln-deal-card">' +
+          '<h3 style="color:#d95a6a">Rule 5</h3>' +
+          '<p>Sometimes the best deal is walking away. Passing on a bad deal saves your fund for a great one.</p>' +
+        '</div>' +
+      '</div>' +
+      '<button class="ln-back-btn" onclick="backToLessons()">\u2190 Back to Lessons</button>';
+  }
+
+  window.goToLearn = function() {
+    renderLessons();
+    window.backToLessons(); // reset state
+    show('scrLearn');
+  };
+
+  window.backFromLearn = function() {
+    show('scrSharks');
+  };
+
+  /* Submit on Enter in auth forms */
+  document.getElementById('siP').addEventListener('keydown', function(e) { if(e.key==='Enter') window.doSignIn(); });
+  document.getElementById('caP').addEventListener('keydown', function(e) { if(e.key==='Enter') window.doCreate(); });
+
+  /* ---- PORTFOLIO ---- */
+  function getStorageKey() {
+    return 'sf_port_' + (G.name || 'guest').toLowerCase();
+  }
+
+  function savePortfolio() {
+    try {
+      localStorage.setItem(getStorageKey(), JSON.stringify({
+        deals: G.deals, fund: G.fund, wins: G.wins, losses: G.losses, passes: G.passes
+      }));
+    } catch(e) {}
+  }
+
+  function loadPortfolio() {
+    try {
+      var data = JSON.parse(localStorage.getItem(getStorageKey()));
+      if (data) {
+        G.deals = data.deals || [];
+        G.fund = typeof data.fund === 'number' ? data.fund : 500000;
+        G.wins = data.wins || 0;
+        G.losses = data.losses || 0;
+        G.passes = data.passes || 0;
+        updateAllFund();
+      } else {
+        G.deals = [];
+        G.fund = 500000;
+        G.wins = 0; G.losses = 0; G.passes = 0;
+      }
+    } catch(e) {
+      G.deals = [];
+    }
+  }
+
+  function recordDeal(name, paid, fairVal, tag) {
+    G.deals.push({ company: name, paid: paid, fairValue: fairVal, tag: tag });
+    savePortfolio();
+  }
+
+  window.openPort = function() {
+    var body = document.getElementById('portBody');
+    var totalInvested = 0;
+    for (var i = 0; i < G.deals.length; i++) totalInvested += G.deals[i].paid;
+
+    var html = '<div class="port-stats">' +
+      '<div class="port-stat"><div class="port-stat-lbl">Deals Made</div><div class="port-stat-val">' + G.deals.length + '</div></div>' +
+      '<div class="port-stat"><div class="port-stat-lbl">Total Invested</div><div class="port-stat-val">' + (totalInvested > 0 ? '$' + totalInvested.toLocaleString() : '$0') + '</div></div>' +
+      '<div class="port-stat"><div class="port-stat-lbl">Remaining Fund</div><div class="port-stat-val" style="color:var(--green)">' + fmtFund(G.fund) + '</div></div>' +
+      '<div class="port-stat"><div class="port-stat-lbl">Win Rate</div><div class="port-stat-val">' + (G.deals.length > 0 ? Math.round(G.wins / G.deals.length * 100) + '%' : '\u2014') + '</div></div>' +
+      '</div>' +
+      '<div class="port-wlp"><span class="pw">W: ' + G.wins + '</span><span class="pl">L: ' + G.losses + '</span><span class="pp">P: ' + G.passes + '</span></div>';
+
+    if (G.deals.length === 0) {
+      html += '<div class="port-empty">No deals yet. Start investing!</div>';
+    } else {
+      html += '<div class="port-list-title">Past Deals</div><div class="port-deals">';
+      for (var j = G.deals.length - 1; j >= 0; j--) {
+        var d = G.deals[j];
+        var cls = (d.tag === 'Good Deal') ? 'good' : (d.tag === 'Great Deal') ? 'great' :
+                  (d.tag === 'Passed') ? 'neutral' : 'bad';
+        html += '<div class="port-deal"><div style="min-width:0"><div class="port-deal-name">' + d.company + '</div>' +
+          '<div class="port-deal-nums">Paid: ' + (d.paid > 0 ? '$' + d.paid.toLocaleString() : '\u2014') +
+          ' \u00B7 Fair Value: ' + fmtVal(d.fairValue) + '</div></div>' +
+          '<span class="port-deal-tag ' + cls + '">' + d.tag + '</span></div>';
+      }
+      html += '</div>';
+    }
+
+    body.innerHTML = html;
+    document.getElementById('ovPort').classList.add('on');
+  };
+
+  window.closePort = function() {
+    document.getElementById('ovPort').classList.remove('on');
+  };
+
+})();
+</script>
+</body>
+</html>
